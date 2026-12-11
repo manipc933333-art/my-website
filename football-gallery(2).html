@@ -1,0 +1,1864 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<!-- FOOTBALL GALLERY — standalone single-file build (CSS + JS + Persian data inline, works offline) -->
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050805">
+<meta name="description" content="Football Gallery - گالری تصاویر باکیفیت فوتبال از بازیکنان مشهور و تیم‌های بزرگ جهان">
+<title>Football Gallery ⚽ | گالری تصاویر فوتبال</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&family=Bebas+Neue&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
+<style>
+/* ===== news.css (inline) ===== */
+/* ============================================================
+   news.css — استایل بخش‌های جدید پلتفرم FOOTBALL GALLERY
+   (نوار اخبار فوری، بخش اخبار، نتایج زنده)
+   تم: مشکی + سبز نئونی، RTL، ریسپانسیو — هماهنگ با index.html اصلی
+   ============================================================ */
+
+/* ===== Breaking News Ticker ===== */
+.breaking-bar{
+  position:sticky; top:var(--nav-h); z-index:900;
+  display:flex; align-items:stretch;
+  background:linear-gradient(90deg,rgba(120,0,0,.92),rgba(5,8,5,.95) 38%,rgba(5,8,5,.95) 100%);
+  border-bottom:1px solid rgba(255,80,80,.35);
+  box-shadow:0 6px 24px -10px rgba(255,40,40,.5);
+  overflow:hidden;
+}
+.breaking-label{
+  flex-shrink:0;
+  display:flex;align-items:center;gap:9px;
+  padding:0 22px;
+  background:linear-gradient(135deg,#ff3b3b,#b30000);
+  color:#fff; font-weight:800; font-size:.92rem; letter-spacing:.5px;
+  white-space:nowrap;
+  clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);
+  padding-inline-end:30px;
+}
+.bn-dot{width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 8px #fff;animation:bnPulse 1s infinite}
+@keyframes bnPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+.breaking-track{
+  flex:1; display:flex; align-items:center; overflow:hidden; position:relative;
+  padding:0 16px; height:44px;
+}
+.breaking-item{
+  display:flex;align-items:center;gap:10px;
+  white-space:nowrap;
+  font-size:.95rem; color:var(--gray-1); font-weight:500;
+  animation:bnScroll 38s linear infinite;
+}
+.breaking-track:hover .breaking-item{animation-play-state:paused}
+@keyframes bnScroll{
+  0%{transform:translateX(100%)}
+  100%{transform:translateX(-100%)}
+}
+.bn-sep{color:var(--green);font-weight:800;margin:0 4px}
+.bn-src{color:var(--green);font-weight:700;font-size:.78rem;background:rgba(0,255,135,.1);padding:2px 8px;border-radius:50px;border:1px solid var(--border)}
+.bn-link{color:var(--gray-1);transition:.2s}
+.bn-link:hover{color:var(--green)}
+.bn-loading{color:var(--gray-3);font-style:italic}
+.breaking-bar.empty .breaking-item{animation:none;transform:translateX(0)}
+
+/* ===== Live Scores ===== */
+.ls-section{background:linear-gradient(180deg,var(--bg-0),var(--bg-1))}
+.ls-tabs{
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;
+  margin-bottom:30px;
+}
+.ls-tab{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:10px 18px;border-radius:50px;
+  background:rgba(255,255,255,.04);border:1px solid var(--border-soft);
+  color:var(--gray-2);font-weight:700;font-size:.9rem;transition:.22s;
+}
+.ls-tab svg{width:16px;height:16px}
+.ls-tab:hover{color:var(--white);border-color:var(--green)}
+.ls-tab.active{background:linear-gradient(135deg,var(--green),var(--green-3));color:#031b10;border-color:transparent}
+.ls-tab-cnt{
+  background:rgba(0,0,0,.25);color:inherit;
+  padding:1px 9px;border-radius:50px;font-size:.78rem;font-weight:800;
+}
+.ls-tab.active .ls-tab-cnt{background:rgba(3,27,16,.25);color:#031b10}
+.live-ico{width:9px;height:9px;border-radius:50%;background:#ff3b3b;box-shadow:0 0 8px #ff3b3b;animation:bnPulse 1s infinite;display:inline-block}
+.ls-refresh{
+  width:42px;height:42px;border-radius:50%;
+  background:rgba(0,255,135,.08);border:1px solid var(--border);
+  color:var(--green);display:grid;place-items:center;transition:.25s;
+}
+.ls-refresh svg{width:20px;height:20px}
+.ls-refresh:hover{background:var(--green);color:#031b10;transform:rotate(180deg)}
+.ls-refresh.spinning svg{animation:spin 1s linear infinite}
+
+.ls-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;
+}
+.ls-card{
+  position:relative;border-radius:var(--radius);overflow:hidden;
+  background:linear-gradient(135deg,var(--bg-card),var(--bg-2));
+  border:1px solid var(--border-soft);padding:18px;
+  transition:.3s;opacity:0;transform:translateY(14px);
+}
+.ls-card.show{opacity:1;transform:translateY(0)}
+.ls-card:hover{border-color:var(--green);box-shadow:var(--shadow-glow)}
+.ls-card.live{border-color:rgba(255,59,59,.4);background:linear-gradient(135deg,rgba(40,8,8,.6),var(--bg-2))}
+.ls-league{
+  display:flex;align-items:center;gap:8px;
+  font-size:.78rem;color:var(--gray-3);font-weight:700;margin-bottom:14px;
+}
+.ls-league img{width:20px;height:20px;object-fit:contain;border-radius:3px}
+.ls-league .ls-lname{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ls-status{
+  font-size:.7rem;font-weight:800;padding:3px 9px;border-radius:50px;letter-spacing:.3px;
+}
+.ls-status.st-live{background:#ff3b3b;color:#fff;animation:bnPulse 1.2s infinite}
+.ls-status.st-finished{background:rgba(255,255,255,.08);color:var(--gray-2)}
+.ls-status.st-upcoming{background:rgba(0,255,135,.12);color:var(--green);border:1px solid var(--border)}
+
+.ls-teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.ls-team{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.ls-team img{width:46px;height:46px;object-fit:contain}
+.ls-team .ls-tname{font-size:.86rem;font-weight:700;color:var(--white);line-height:1.2;max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ls-score{
+  font-family:'Bebas Neue',sans-serif;font-size:2.2rem;color:var(--green);
+  line-height:1;letter-spacing:1px;
+  display:flex;align-items:center;gap:6px;
+}
+.ls-score .ls-dash{color:var(--gray-4)}
+.ls-minute{
+  text-align:center;font-size:.74rem;color:var(--green);font-weight:800;margin-top:12px;
+  letter-spacing:.5px;
+}
+.ls-card.live .ls-minute{color:#ff5a5a}
+.ls-kickoff{text-align:center;font-size:.76rem;color:var(--gray-3);margin-top:12px;font-weight:600}
+.ls-venue{font-size:.7rem;color:var(--gray-4);text-align:center;margin-top:4px}
+
+.ls-empty,.news-empty{
+  grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--gray-3);
+  font-size:1rem;
+}
+.ls-updated{text-align:center;margin-top:24px;color:var(--gray-3);font-size:.82rem}
+.ls-updated span{color:var(--green);font-weight:700}
+
+/* ===== News Section ===== */
+.news-section{background:linear-gradient(180deg,var(--bg-1),var(--bg-0))}
+.news-controls{
+  display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;
+  margin-bottom:24px;position:sticky;top:calc(var(--nav-h) + 50px);z-index:18;
+  background:rgba(8,12,8,.88);backdrop-filter:blur(14px);
+  padding:14px 18px;border-radius:16px;border:1px solid var(--border-soft);
+}
+.news-filters{display:flex;flex-wrap:wrap;gap:8px;flex:1;min-width:0}
+.nchip{
+  padding:8px 16px;border-radius:50px;
+  background:rgba(255,255,255,.04);border:1px solid var(--border-soft);
+  color:var(--gray-2);font-weight:600;font-size:.88rem;transition:.22s;white-space:nowrap;
+}
+.nchip:hover{color:var(--white);border-color:var(--green)}
+.nchip.active{background:linear-gradient(135deg,var(--green),var(--green-3));color:#031b10;border-color:transparent;font-weight:800}
+.news-search-box{
+  position:relative;min-width:220px;max-width:300px;flex:0 1 300px;
+  display:flex;align-items:center;gap:10px;
+  background:rgba(255,255,255,.04);border:1px solid var(--border-soft);border-radius:50px;
+  padding:0 16px;transition:.22s;
+}
+.news-search-box:focus-within{border-color:var(--green);box-shadow:0 0 0 4px rgba(0,255,135,.1)}
+.news-search-box svg{width:18px;height:18px;color:var(--green);flex-shrink:0}
+.news-search-box input{
+  flex:1;background:none;border:none;outline:none;color:var(--white);
+  font-family:inherit;font-size:.92rem;padding:11px 0;
+}
+.news-search-box input::placeholder{color:var(--gray-4)}
+
+.news-meta{
+  display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;
+  margin-bottom:28px;
+}
+.news-stats{display:flex;flex-wrap:wrap;gap:10px}
+.ns-pill{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:.84rem;font-weight:600;color:var(--gray-2);
+  background:rgba(255,255,255,.04);border:1px solid var(--border-soft);
+  padding:7px 14px;border-radius:50px;
+}
+.ns-pill .ns-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green)}
+.ns-updated span,.ns-feeds{color:var(--green);font-weight:700}
+.ns-feeds.ok::before{content:"✓ ";color:var(--green)}
+.ns-feeds.warn::before{content:"⚠ ";color:#fbbf24}
+.news-refresh-btn{
+  display:inline-flex;align-items:center;gap:9px;
+  padding:10px 20px;border-radius:50px;
+  background:linear-gradient(135deg,var(--green),var(--green-3));
+  color:#031b10;font-weight:800;font-size:.9rem;transition:.25s;
+  box-shadow:0 6px 18px -8px var(--green-glow);
+}
+.news-refresh-btn svg{width:18px;height:18px}
+.news-refresh-btn:hover{transform:translateY(-2px);box-shadow:0 10px 26px -8px var(--green-glow)}
+.news-refresh-btn.spinning svg{animation:spin 1s linear infinite}
+
+/* News grid + cards */
+.news-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px;
+}
+.news-card{
+  position:relative;display:flex;flex-direction:column;
+  border-radius:var(--radius);overflow:hidden;cursor:default;
+  background:var(--bg-card);border:1px solid var(--border-soft);
+  transition:.35s;opacity:0;transform:translateY(18px);
+}
+.news-card.show{opacity:1;transform:translateY(0)}
+.news-card:hover{transform:translateY(-5px);border-color:var(--green);box-shadow:var(--shadow-glow)}
+.nc-img-wrap{
+  position:relative;aspect-ratio:16/9;overflow:hidden;
+  background:linear-gradient(135deg,var(--bg-3),var(--bg-2));
+}
+.nc-img{width:100%;height:100%;object-fit:cover;transition:.5s;filter:saturate(1.05)}
+.news-card:hover .nc-img{transform:scale(1.06)}
+.nc-img-fallback{
+  position:absolute;inset:0;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--bg-3),var(--bg-2));color:var(--gray-4);
+}
+.nc-img-fallback svg{width:54px;height:54px}
+.nc-overlay{position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(5,8,5,.55) 100%)}
+.nc-cat-tag{
+  position:absolute;top:12px;inset-inline-start:12px;z-index:2;
+  font-size:.72rem;font-weight:800;padding:4px 11px;border-radius:50px;
+  background:rgba(0,255,135,.15);color:var(--green);border:1px solid var(--border);
+  backdrop-filter:blur(8px);letter-spacing:.3px;
+}
+.nc-breaking{
+  position:absolute;top:12px;inset-inline-end:12px;z-index:2;
+  font-size:.7rem;font-weight:800;padding:4px 10px;border-radius:50px;
+  background:linear-gradient(135deg,#ff3b3b,#b30000);color:#fff;
+  display:inline-flex;align-items:center;gap:5px;
+}
+.nc-breaking::before{content:"";width:6px;height:6px;border-radius:50%;background:#fff;animation:bnPulse 1s infinite}
+
+.nc-body{padding:16px 18px 18px;display:flex;flex-direction:column;flex:1}
+.nc-title{
+  color:var(--white);font-weight:700;font-size:1.04rem;line-height:1.5;
+  margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.nc-summary{
+  color:var(--gray-2);font-size:.88rem;line-height:1.65;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+  margin-bottom:14px;flex:1;
+}
+.nc-foot{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding-top:12px;border-top:1px solid var(--border-soft);
+}
+.nc-source{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:.78rem;font-weight:700;color:var(--green);
+}
+.nc-source::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green)}
+.nc-date{font-size:.76rem;color:var(--gray-3);font-weight:500}
+.nc-readmore{
+  display:inline-flex;align-items:center;gap:7px;justify-content:center;
+  padding:9px 16px;border-radius:11px;margin-top:12px;
+  background:rgba(0,255,135,.08);border:1px solid var(--border);
+  color:var(--green);font-weight:700;font-size:.86rem;transition:.22s;
+}
+.nc-readmore svg{width:16px;height:16px;transition:.2s}
+.nc-readmore:hover{background:linear-gradient(135deg,var(--green),var(--green-3));color:#031b10;border-color:transparent}
+.nc-readmore:hover svg{transform:translateX(-3px)} /* RTL: arrow points left */
+
+.news-loadmore-wrap{text-align:center;margin-top:42px}
+
+/* Error / offline state */
+.news-error{
+  grid-column:1/-1;text-align:center;padding:50px 24px;
+  border:1px dashed rgba(255,59,59,.35);border-radius:16px;
+  background:rgba(40,8,8,.3);
+}
+.news-error h3{color:#ff7a7a;font-size:1.15rem;margin-bottom:8px}
+.news-error p{color:var(--gray-2);font-size:.9rem}
+.news-error small{color:var(--gray-3);display:block;margin-top:10px}
+
+/* ===== Responsive ===== */
+@media(max-width:920px){
+  .news-controls{position:relative;top:0;flex-direction:column;align-items:stretch}
+  .news-search-box{max-width:none}
+  .breaking-label{font-size:.82rem;padding-inline:14px 22px}
+}
+@media(max-width:640px){
+  .news-grid{grid-template-columns:1fr}
+  .ls-grid{grid-template-columns:1fr}
+  .news-meta{flex-direction:column;align-items:stretch}
+  .news-refresh-btn{justify-content:center}
+  .breaking-track{height:40px}
+  .breaking-item{font-size:.86rem}
+}
+@media(max-width:420px){
+  .breaking-label{display:none}
+  .ls-team .ls-tname{max-width:80px;font-size:.78rem}
+  .ls-score{font-size:1.8rem}
+}
+
+</style>
+<style>
+/* ===== Variables & Reset ===== */
+:root{
+  --bg-0:#050805;
+  --bg-1:#0a0f0a;
+  --bg-2:#0d130d;
+  --bg-3:#121a12;
+  --bg-card:#0e150e;
+  --bg-elevated:#141d14;
+  --green:#00ff87;
+  --green-2:#19e07a;
+  --green-3:#00b864;
+  --green-dim:#0c5a36;
+  --green-glow:rgba(0,255,135,.35);
+  --white:#ffffff;
+  --gray-1:#eef3ee;
+  --gray-2:#b8c4b8;
+  --gray-3:#7a8a7a;
+  --gray-4:#445444;
+  --border:rgba(0,255,135,.16);
+  --border-soft:rgba(255,255,255,.07);
+  --radius:18px;
+  --radius-sm:12px;
+  --radius-lg:28px;
+  --shadow:0 18px 50px -12px rgba(0,0,0,.7);
+  --shadow-glow:0 0 40px -8px var(--green-glow);
+  --maxw:1280px;
+  --nav-h:72px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  font-family:'Vazirmatn',system-ui,sans-serif;
+  background:var(--bg-0);
+  color:var(--gray-1);
+  line-height:1.7;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";
+  position:fixed;inset:0;
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(0,255,135,.10), transparent 60%),
+    radial-gradient(900px 500px at 0% 20%, rgba(0,184,100,.07), transparent 55%),
+    radial-gradient(700px 700px at 50% 120%, rgba(0,255,135,.06), transparent 60%);
+  pointer-events:none;z-index:0;
+}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+::selection{background:var(--green);color:#001a0d}
+/* Scrollbar */
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:var(--bg-1)}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--green-3),var(--green-dim));border-radius:10px;border:2px solid var(--bg-1)}
+::-webkit-scrollbar-thumb:hover{background:var(--green-2)}
+
+/* ===== Layout helpers ===== */
+.container{max-width:var(--maxw);margin:0 auto;padding:0 22px;position:relative;z-index:1}
+.section{padding:84px 0;position:relative;z-index:1}
+.section-head{text-align:center;margin-bottom:48px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--green);font-weight:700;font-size:.82rem;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px}
+.eyebrow::before,.eyebrow::after{content:"";width:26px;height:2px;background:linear-gradient(90deg,transparent,var(--green))}
+.eyebrow::before{background:linear-gradient(90deg,var(--green),transparent)}
+.section-title{font-family:'Bebas Neue','Oswald',sans-serif;font-size:clamp(2.2rem,5vw,3.6rem);letter-spacing:1px;line-height:1;color:var(--white)}
+.section-title .accent{color:var(--green)}
+.section-sub{color:var(--gray-2);margin-top:14px;max-width:620px;margin-inline:auto;font-size:1.02rem}
+
+/* ===== Nav ===== */
+.nav{
+  position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:1000;
+  background:rgba(8,12,8,.72);
+  backdrop-filter:blur(18px) saturate(160%);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);
+  border-bottom:1px solid var(--border-soft);
+  transition:background .3s, border-color .3s;
+}
+.nav.scrolled{background:rgba(6,10,6,.92);border-bottom-color:var(--border)}
+.nav-inner{max-width:var(--maxw);margin:0 auto;padding:0 22px;height:100%;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand{display:flex;align-items:center;gap:11px;font-family:'Bebas Neue',sans-serif;letter-spacing:1.5px;white-space:nowrap}
+.brand-badge{
+  width:42px;height:42px;border-radius:12px;
+  background:linear-gradient(135deg,var(--green),var(--green-3));
+  display:grid;place-items:center;font-size:22px;color:#031b10;
+  box-shadow:0 0 24px -4px var(--green-glow);
+  animation:spinBall 8s linear infinite;
+}
+@keyframes spinBall{to{transform:rotate(360deg)}}
+.brand-name{font-size:1.5rem;color:var(--white);line-height:1}
+.brand-name .g{color:var(--green)}
+.brand-tag{font-family:'Vazirmatn';font-size:.62rem;color:var(--gray-3);letter-spacing:.5px;font-weight:600;display:block}
+.nav-links{display:flex;align-items:center;gap:6px}
+.nav-link{padding:9px 15px;border-radius:10px;font-weight:600;font-size:.93rem;color:var(--gray-2);transition:.22s;position:relative}
+.nav-link:hover{color:var(--white);background:rgba(255,255,255,.05)}
+.nav-link.active{color:var(--green)}
+.nav-cta{padding:10px 18px;border-radius:11px;background:linear-gradient(135deg,var(--green),var(--green-3));color:#031b10;font-weight:800;font-size:.9rem;transition:.25s;box-shadow:0 0 0 0 var(--green-glow)}
+.nav-cta:hover{transform:translateY(-2px);box-shadow:0 8px 24px -6px var(--green-glow)}
+.menu-btn{display:none;width:42px;height:42px;border-radius:11px;background:rgba(255,255,255,.05);align-items:center;justify-content:center}
+.menu-btn span{display:block;width:20px;height:2px;background:var(--white);position:relative;transition:.3s}
+.menu-btn span::before,.menu-btn span::after{content:"";position:absolute;left:0;width:20px;height:2px;background:var(--white);transition:.3s}
+.menu-btn span::before{top:-6px}.menu-btn span::after{top:6px}
+.menu-btn.open span{background:transparent}
+.menu-btn.open span::before{top:0;transform:rotate(45deg)}
+.menu-btn.open span::after{top:0;transform:rotate(-45deg)}
+
+/* ===== Hero ===== */
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;padding-top:var(--nav-h);overflow:hidden}
+.hero-bg{position:absolute;inset:0;z-index:0}
+.hero-bg::after{content:"";position:absolute;inset:0;background:
+  linear-gradient(180deg,rgba(5,8,5,.55) 0%,rgba(5,8,5,.78) 55%,var(--bg-0) 100%),
+  radial-gradient(circle at 70% 30%,rgba(0,255,135,.18),transparent 50%);}
+.hero-bg img{width:100%;height:100%;object-fit:cover;opacity:.5;filter:saturate(1.1)}
+.hero-grid{position:absolute;inset:0;background-image:
+  linear-gradient(rgba(0,255,135,.05) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(0,255,135,.05) 1px,transparent 1px);
+  background-size:60px 60px;z-index:1;mask-image:radial-gradient(circle at 50% 50%,#000 30%,transparent 75%)}
+.hero-content{position:relative;z-index:2;max-width:760px}
+.hero-badge{display:inline-flex;align-items:center;gap:9px;padding:8px 16px;border-radius:50px;background:rgba(0,255,135,.1);border:1px solid var(--border);color:var(--green);font-weight:700;font-size:.85rem;margin-bottom:26px;backdrop-filter:blur(8px)}
+.hero-badge .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.hero h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,11vw,8rem);line-height:.92;letter-spacing:2px;color:var(--white);margin-bottom:8px}
+.hero h1 .g{display:block;background:linear-gradient(135deg,var(--green) 0%,#7fffc7 50%,var(--green-3) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 60px rgba(0,255,135,.25)}
+.hero h1 .ball{display:inline-block;animation:floatBall 4s ease-in-out infinite}
+@keyframes floatBall{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-14px) rotate(8deg)}}
+.hero p{font-size:clamp(1rem,2.2vw,1.25rem);color:var(--gray-2);max-width:540px;margin-bottom:36px;font-weight:500}
+.hero-actions{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:54px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 28px;border-radius:14px;font-weight:800;font-size:1rem;transition:.28s;white-space:nowrap}
+.btn-primary{background:linear-gradient(135deg,var(--green),var(--green-3));color:#031b10;box-shadow:0 12px 30px -10px var(--green-glow)}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 18px 40px -10px var(--green-glow)}
+.btn-ghost{background:rgba(255,255,255,.04);color:var(--white);border:1px solid var(--border)}
+.btn-ghost:hover{background:rgba(0,255,135,.08);border-color:var(--green)}
+.hero-stats{display:flex;gap:38px;flex-wrap:wrap}
+.stat .num{font-family:'Bebas Neue',sans-serif;font-size:2.6rem;color:var(--green);line-height:1}
+.stat .lbl{font-size:.86rem;color:var(--gray-3);font-weight:600;margin-top:4px}
+
+/* ===== Search bar ===== */
+.search-wrap{position:relative;max-width:560px;width:100%}
+.search-box{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.04);border:1px solid var(--border-soft);border-radius:16px;padding:6px 6px 6px 18px;transition:.25s;backdrop-filter:blur(10px)}
+.search-box:focus-within{border-color:var(--green);box-shadow:0 0 0 4px rgba(0,255,135,.1)}
+.search-box svg{flex-shrink:0;color:var(--green);width:22px;height:22px}
+.search-box input{flex:1;background:none;border:none;outline:none;color:var(--white);font-size:1rem;font-family:inherit;padding:12px 0}
+.search-box input::placeholder{color:var(--gray-4)}
+.search-btn{padding:12px 20px;border-radius:12px;background:var(--green);color:#031b10;font-weight:800;transition:.2s}
+.search-btn:hover{background:var(--green-2)}
+
+/* ===== Categories ===== */
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.cat-card{position:relative;border-radius:var(--radius);overflow:hidden;aspect-ratio:4/5;cursor:pointer;border:1px solid var(--border-soft);transition:.4s;background:var(--bg-card)}
+.cat-card:hover{transform:translateY(-6px);border-color:var(--green);box-shadow:var(--shadow-glow)}
+.cat-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:.6s;filter:saturate(1.05)}
+.cat-card:hover .cat-img{transform:scale(1.1)}
+.cat-overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,8,5,.05) 0%,rgba(5,8,5,.4) 45%,rgba(5,8,5,.92) 100%)}
+.cat-info{position:absolute;inset-inline:0;bottom:0;padding:18px;z-index:2}
+.cat-name{font-family:'Bebas Neue',sans-serif;font-size:1.55rem;letter-spacing:1px;color:var(--white);line-height:1.1}
+.cat-name.fa{font-family:'Vazirmatn';font-size:1.15rem;font-weight:700}
+.cat-count{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:.82rem;color:var(--green);font-weight:700;background:rgba(0,255,135,.12);padding:3px 10px;border-radius:50px;border:1px solid var(--border)}
+.cat-tag{position:absolute;top:14px;inset-inline-end:14px;z-index:2;font-size:.72rem;font-weight:700;padding:4px 10px;border-radius:50px;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);color:var(--green);border:1px solid var(--border)}
+
+/* ===== Gallery ===== */
+.gallery-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:34px;position:sticky;top:84px;z-index:20;background:rgba(8,12,8,.85);backdrop-filter:blur(14px);padding:14px 18px;border-radius:16px;border:1px solid var(--border-soft)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;flex:1;min-width:0}
+.chip{padding:8px 16px;border-radius:50px;background:rgba(255,255,255,.04);border:1px solid var(--border-soft);color:var(--gray-2);font-weight:600;font-size:.88rem;transition:.22s;white-space:nowrap}
+.chip:hover{color:var(--white);border-color:var(--green)}
+.chip.active{background:linear-gradient(135deg,var(--green),var(--green-3));color:#031b10;border-color:transparent;font-weight:800}
+.chip .cnt{opacity:.7;font-size:.78rem;margin-inline-start:4px}
+.gallery-mini-search{position:relative;min-width:200px;max-width:280px;flex:0 1 280px}
+.gallery-mini-search input{width:100%;padding:10px 40px 10px 14px;border-radius:50px;background:rgba(255,255,255,.04);border:1px solid var(--border-soft);color:var(--white);font-family:inherit;font-size:.92rem;outline:none;transition:.22s}
+.gallery-mini-search input:focus{border-color:var(--green)}
+.gallery-mini-search svg{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--green)}
+
+.gallery-grid{columns:4;column-gap:16px}
+@media (max-width:1100px){.gallery-grid{columns:3}}
+@media (max-width:760px){.gallery-grid{columns:2;column-gap:12px}}
+@media (max-width:380px){.gallery-grid{columns:1}}
+
+.photo-card{break-inside:avoid;margin-bottom:16px;position:relative;border-radius:var(--radius);overflow:hidden;cursor:pointer;background:var(--bg-card);border:1px solid var(--border-soft);transition:.35s;opacity:0;transform:translateY(20px)}
+.photo-card.show{opacity:1;transform:translateY(0)}
+.photo-card:hover{transform:translateY(-4px);border-color:var(--green);box-shadow:var(--shadow-glow)}
+.photo-img-wrap{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--bg-3),var(--bg-2))}
+.photo-img-wrap::before{content:"";display:block;padding-top:125%}
+.photo-card.land .photo-img-wrap::before{padding-top:62%}
+.photo-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:.6s cubic-bezier(.2,.7,.2,1)}
+.photo-card:hover .photo-img{transform:scale(1.08)}
+.photo-overlay{position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(5,8,5,.45) 65%,rgba(5,8,5,.95) 100%);opacity:0;transition:.35s;display:flex;flex-direction:column;justify-content:flex-end;padding:16px}
+.photo-card:hover .photo-overlay{opacity:1}
+.photo-title{color:var(--white);font-weight:700;font-size:1rem;line-height:1.3}
+.photo-meta{color:var(--green);font-size:.8rem;font-weight:600;margin-top:4px;display:flex;align-items:center;gap:6px}
+.photo-actions{position:absolute;top:12px;inset-inline-end:12px;display:flex;flex-direction:column;gap:8px;opacity:0;transform:translateX(10px);transition:.3s}
+.photo-card:hover .photo-actions{opacity:1;transform:translateX(0)}
+.icon-btn{width:38px;height:38px;border-radius:11px;background:rgba(8,12,8,.7);backdrop-filter:blur(8px);border:1px solid var(--border-soft);display:grid;place-items:center;color:var(--white);transition:.22s}
+.icon-btn:hover{background:var(--green);color:#031b10;transform:scale(1.08)}
+.icon-btn.liked{background:var(--green);color:#031b10}
+.icon-btn svg{width:18px;height:18px}
+.photo-badges{position:absolute;top:12px;inset-inline-start:12px;display:flex;gap:6px}
+.badge{font-size:.68rem;font-weight:800;padding:4px 9px;border-radius:50px;letter-spacing:.5px}
+.badge-hd{background:linear-gradient(135deg,#ff3b6b,#ff7a45);color:#fff}
+.badge-4k{background:linear-gradient(135deg,var(--green),var(--green-3));color:#031b10}
+.badge-new{background:#3b82f6;color:#fff}
+.badge-pop{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1a1205}
+.badge-wall{background:rgba(8,12,8,.75);color:var(--green);border:1px solid var(--border);backdrop-filter:blur(8px)}
+
+.load-more-wrap{text-align:center;margin-top:46px}
+.btn-loadmore{padding:14px 38px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--white);font-weight:700;transition:.25s}
+.btn-loadmore:hover{background:rgba(0,255,135,.1);border-color:var(--green);transform:translateY(-2px)}
+.no-results{text-align:center;padding:60px 20px;color:var(--gray-3)}
+.no-results svg{width:64px;height:64px;margin:0 auto 16px;color:var(--gray-4)}
+
+/* ===== Special sections ===== */
+.special-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+.special-card{position:relative;border-radius:var(--radius-lg);overflow:hidden;aspect-ratio:16/10;cursor:pointer;border:1px solid var(--border-soft);transition:.4s;background:var(--bg-card)}
+.special-card:hover{transform:translateY(-5px);border-color:var(--green);box-shadow:var(--shadow-glow)}
+.special-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:.6s}
+.special-card:hover img{transform:scale(1.07)}
+.special-card .sc-overlay{position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(5,8,5,.92) 100%);display:flex;flex-direction:column;justify-content:flex-end;padding:20px}
+.special-card .sc-title{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:1px;color:var(--white)}
+.special-card .sc-title.fa{font-family:'Vazirmatn';font-size:1.15rem;font-weight:700}
+.special-card .sc-desc{color:var(--gray-2);font-size:.86rem;margin-top:4px}
+.special-card .sc-tags{display:flex;gap:6px;margin-top:10px}
+.feature-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:30px}
+.feature-pill{display:flex;align-items:center;gap:14px;padding:18px 20px;border-radius:16px;background:linear-gradient(135deg,var(--bg-card),var(--bg-2));border:1px solid var(--border-soft);transition:.25s}
+.feature-pill:hover{border-color:var(--green);transform:translateY(-3px)}
+.feature-pill .ico{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:rgba(0,255,135,.1);color:var(--green);flex-shrink:0}
+.feature-pill .ico svg{width:24px;height:24px}
+.feature-pill .ft-title{font-weight:700;color:var(--white);font-size:.98rem}
+.feature-pill .ft-sub{color:var(--gray-3);font-size:.82rem}
+
+/* ===== Footer ===== */
+.footer{background:var(--bg-1);border-top:1px solid var(--border-soft);padding:56px 0 24px;position:relative;z-index:1}
+.footer-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:34px;margin-bottom:38px}
+@media(max-width:780px){.footer-grid{grid-template-columns:1fr 1fr;gap:28px}}
+@media(max-width:480px){.footer-grid{grid-template-columns:1fr}}
+.footer-brand .brand{margin-bottom:16px}
+.footer-brand p{color:var(--gray-3);font-size:.92rem;max-width:340px}
+.footer-col h4{color:var(--white);font-family:'Bebas Neue',sans-serif;font-size:1.15rem;letter-spacing:1px;margin-bottom:16px}
+.footer-col a{display:block;color:var(--gray-3);font-size:.92rem;padding:5px 0;transition:.2s}
+.footer-col a:hover{color:var(--green);padding-inline-start:5px}
+.socials{display:flex;gap:10px;margin-top:18px}
+.socials a{width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.04);border:1px solid var(--border-soft);display:grid;place-items:center;color:var(--gray-2);transition:.25s}
+.socials a:hover{background:var(--green);color:#031b10;transform:translateY(-3px)}
+.socials svg{width:18px;height:18px}
+.footer-bottom{border-top:1px solid var(--border-soft);padding-top:22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;color:var(--gray-3);font-size:.85rem}
+.footer-bottom .heart{color:#ff4d6d}
+
+/* ===== Lightbox ===== */
+.lightbox{position:fixed;inset:0;z-index:2000;background:rgba(3,6,3,.94);backdrop-filter:blur(20px);display:none;align-items:center;justify-content:center;padding:24px;opacity:0;transition:opacity .3s}
+.lightbox.open{display:flex;opacity:1}
+.lb-wrap{position:relative;max-width:1000px;width:100%;max-height:92vh;display:flex;flex-direction:column;gap:14px;transform:scale(.96);transition:transform .3s}
+.lightbox.open .lb-wrap{transform:scale(1)}
+.lb-img-box{position:relative;flex:1;min-height:0;display:grid;place-items:center;background:var(--bg-1);border-radius:16px;overflow:hidden;border:1px solid var(--border-soft)}
+.lb-img{max-width:100%;max-height:80vh;object-fit:contain;border-radius:8px}
+.lb-loader{position:absolute;inset:0;display:grid;place-items:center;color:var(--green)}
+.lb-loader svg{width:48px;height:48px;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lb-close{position:absolute;top:18px;inset-inline-end:18px;width:46px;height:46px;border-radius:50%;background:rgba(8,12,8,.7);backdrop-filter:blur(10px);border:1px solid var(--border);display:grid;place-items:center;color:var(--white);z-index:5;transition:.25s}
+.lb-close:hover{background:#ff3b6b;color:#fff;transform:rotate(90deg)}
+.lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;background:rgba(8,12,8,.7);backdrop-filter:blur(10px);border:1px solid var(--border);display:grid;place-items:center;color:var(--white);z-index:5;transition:.25s}
+.lb-nav:hover{background:var(--green);color:#031b10}
+.lb-prev{inset-inline-start:18px}
+.lb-next{inset-inline-end:18px}
+.lb-nav svg{width:24px;height:24px}
+.lb-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px 18px;background:var(--bg-elevated);border-radius:14px;border:1px solid var(--border-soft)}
+.lb-info{flex:1;min-width:200px}
+.lb-info .lb-title{color:var(--white);font-weight:700;font-size:1.1rem}
+.lb-info .lb-meta{color:var(--gray-3);font-size:.86rem;margin-top:2px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lb-info .lb-cat{color:var(--green);font-weight:700}
+.lb-actions{display:flex;gap:10px}
+.lb-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:11px;font-weight:700;font-size:.9rem;transition:.22s}
+.lb-btn svg{width:18px;height:18px}
+.lb-like{background:rgba(255,255,255,.05);border:1px solid var(--border-soft);color:var(--white)}
+.lb-like:hover{border-color:var(--green);color:var(--green)}
+.lb-like.liked{background:var(--green);color:#031b10;border-color:transparent}
+.lb-download{background:linear-gradient(135deg,var(--green),var(--green-3));color:#031b10}
+.lb-download:hover{transform:translateY(-2px);box-shadow:0 8px 20px -6px var(--green-glow)}
+
+/* ===== Toast ===== */
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:var(--bg-elevated);border:1px solid var(--green);color:var(--white);padding:14px 22px;border-radius:14px;font-weight:600;z-index:3000;opacity:0;pointer-events:none;transition:.3s;box-shadow:var(--shadow-glow);display:flex;align-items:center;gap:10px;max-width:90vw}
+.toast.show{opacity:1;bottom:40px}
+.toast svg{width:20px;height:20px;color:var(--green);flex-shrink:0}
+
+/* ===== Mobile menu ===== */
+.mobile-menu{position:fixed;inset:0;z-index:999;background:rgba(5,8,5,.98);backdrop-filter:blur(20px);padding:var(--nav-h) 22px 30px;transform:translateX(100%);transition:transform .35s;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+[dir="rtl"] .mobile-menu{transform:translateX(-100%)}
+.mobile-menu.open{transform:translateX(0)}
+.mobile-menu a{padding:16px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--border-soft);font-weight:700;font-size:1.1rem;color:var(--gray-1);transition:.2s}
+.mobile-menu a:hover{background:rgba(0,255,135,.08);border-color:var(--green);color:var(--green)}
+.mobile-menu .nav-cta{text-align:center;margin-top:10px}
+
+/* Reveal animation */
+.reveal{opacity:0;transform:translateY(30px);transition:.7s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:translateY(0)}
+
+/* ===== Responsive ===== */
+@media(max-width:920px){
+  .nav-links{display:none}
+  .menu-btn{display:flex}
+  .hero-stats{gap:24px}
+  .gallery-controls{position:relative;top:0;flex-direction:column;align-items:stretch}
+  .gallery-mini-search{max-width:none}
+}
+@media(max-width:560px){
+  .section{padding:60px 0}
+  .hero{min-height:92vh}
+  .hero-stats .stat .num{font-size:2rem}
+  .cat-grid{grid-template-columns:repeat(2,1fr);gap:12px}
+  .lb-bar{flex-direction:column;align-items:stretch}
+  .lb-actions{justify-content:space-between}
+  .lb-nav{width:42px;height:42px}
+  .lb-prev{inset-inline-start:8px}.lb-next{inset-inline-end:8px}
+}
+</style>
+<script>
+/* ===== Embedded real API data (offline fallback) ===== */
+window.__FG_EMBED__ = {
+  breaking: {"ok":true,"items":[{"id":"4a217febc251b0e4","title":"فرناندز از مارسقا تقدیر کرد پیش از بازگشت به چلسی","source":"اسکای اسپرت","sourceUrl":"https://www.skysports.com/football/news/11095/13622733/enzo-fernandez-praises-man-city-boss-enzo-maresca-ahead-of-their-reunion-with-former-club-chelsea","publishedAt":"2026-12-11T17:33:36.616170Z","isBreaking":true},{"id":"fd3e95aa7c1cad4b","title":"روزنر، دربی پاریس و رقابت برای عنوان لیگ ۱","source":"بی‌بی‌سی اسپرت","sourceUrl":"https://www.bbc.co.uk/sport/football/articles/c90k62lerp8ko?at_medium=RSS&amp;at_campaign=rss","publishedAt":"2026-12-11T16:45:36.616170Z","isBreaking":true},{"id":"312a892446f07b03","title":"دیدار استقلال مقابل شمس آذر بدون مشکل برگزار خواهد شد","source":"ایسنا","sourceUrl":"https://www.isna.ir/news/1405092013974/%D8%AF%DB%8C%D8%AF%D8%A7%D8%B1-%D8%A7%D8%B3%D8%AA%D9%82%D9%84%D8%A7%D9%84-%D9%85%D9%82%D8%A7%D8%A8%D9%84-%D8%B4%D9%85%D8%B3-%D8%A2%D8%B0%D8%B1-%D8%A8%D8%AF%D9%88%D9%86-%D9%85%D8%B4%DA%A9%D9%84-%D8%A8%D8%B1%DA%AF%D8%B2%D8%A7%D8%B1-%D8%AE%D9%88%D8%A7%D9%87%D8%AF-%D8%B4%D8%AF","publishedAt":"2026-12-11T16:33:53","isBreaking":true},{"id":"23bc4eb1b6e343f1","title":"رجب‌زاده: تراکتور تیمی مدعی است/ برای کسب نتیجه خانگی با برنامه بازی می‌کنیم","source":"ایرنا","sourceUrl":"https://www.irna.ir/news/86347101/%D8%B1%D8%AC%D8%A8-%D8%B2%D8%A7%D8%AF%D9%87-%D8%AA%D8%B1%D8%A7%DA%A9%D8%AA%D9%88%D8%B1-%D8%AA%DB%8C%D9%85%DB%8C-%D9%85%D8%AF%D8%B9%DB%8C-%D8%A7%D8%B3%D8%AA-%D8%A8%D8%B1%D8%A7%DB%8C-%DA%A9%D8%B3%D8%A8-%D9%86%D8%AA%DB%8C%D8%AC%D9%87-%D8%AE%D8%A7%D9%86%DA%AF%DB%8C-%D8%A8%D8%A7-%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87","publishedAt":"2026-12-11T16:07:11","isBreaking":true},{"id":"7590ef21617ef1ec","title":"منچستر یونایتد در «رققتی برای باور کردن» - پوچتینو","source":"بی‌بی‌سی اسپرت","sourceUrl":"https://www.bbc.co.uk/sport/football/articles/cmly797zdpy9o?at_medium=RSS&amp;at_campaign=rss","publishedAt":"2026-12-11T15:57:36.616170Z","isBreaking":true},{"id":"33549f1fef1b5e92","title":"فوتبال دیلی","source":"بی‌بی‌سی اسپرت","sourceUrl":"https://www.bbc.co.uk/sounds/play/m0035lts?at_medium=RSS&amp;at_campaign=rss","publishedAt":"2026-12-11T15:09:36.616170Z","isBreaking":true},{"id":"3844b5f453651b95","title":"هیبرنین و رنجرز به خاطر حوادث پیرولی تحقیق می‌شوند","source":"بی‌بی‌سی اسپرت","sourceUrl":"https://www.bbc.co.uk/sport/football/articles/ckz7457pqxw8o?at_medium=RSS&amp;at_campaign=rss","publishedAt":"2026-12-11T14:21:36.616170Z","isBreaking":true}],"updatedAt":"2026-12-11T17:48:36.616170Z"},
+  news: {"ok":true,"count":22,"total":22,"offset":0,"limit":22,"items":[{"id":"4a217febc251b0e4","title":"فرناندز از مارسقا تقدیر کرد پیش از بازگشت به چلسی","summary":"انزو فرناندز از انزو مارسقا تقدیر کرد؛ این دو بازیکن سابق منچستر سیتی قرار است شنبه هفته مقابل تیم سابقشان چلسی به میدان بروند.","source":"اسکای اسپرت","sourceId":"fa-translated","sourceUrl":"https://www.skysports.com/football/news/11095/13622733/enzo-fernandez-praises-man-city-boss-enzo-maresca-ahead-of-their-reunion-with-former-club-chelsea","publishedAt":"2026-12-11T17:33:36.616170Z","image":"https://e0.365dm.com/26/12/1920x1080/skysports-enzo-maresca-fernandez_7430597.jpg?20261211164539","category":"epl","lang":"fa","isBreaking":true},{"id":"fd3e95aa7c1cad4b","title":"روزنر، دربی پاریس و رقابت برای عنوان لیگ ۱","summary":"لیام روزنر تیمش پاریس اف‌سی را شنبه هفته به دیدار رقیبشان پاریس سن-ژرمن می‌برد؛ هر دو تیم چشم به عنوان قهرمانی لیگ ۱ دارند.","source":"بی‌بی‌سی اسپرت","sourceId":"fa-translated","sourceUrl":"https://www.bbc.co.uk/sport/football/articles/c90k62lerp8ko?at_medium=RSS&amp;at_campaign=rss","publishedAt":"2026-12-11T16:45:36.616170Z","image":"https://ichef.bbci.co.uk/ace/standard/800/cpsprodpb/b015/live/45ccaff0-f3f7-11f1-a443-271e54337b63.jpg","category":"lige1","lang":"fa","isBreaking":true},{"id":"312a892446f07b03","title":"دیدار استقلال مقابل شمس آذر بدون مشکل برگزار خواهد شد","summary":"دیدار معوقه تیم‌های فوتبال استقلال و شمس آذر از هفته یازدهم لیگ برتر، با وجود تعطیلی‌ها برگزار خواهد شد.","source":"ایسنا","sourceId":"isna-general","sourceUrl":"https://www.isna.ir/news/1405092013974/%D8%AF%DB%8C%D8%AF%D8%A7%D8%B1-%D8%A7%D8%B3%D8%AA%D9%82%D9%84%D8%A7%D9%84-%D9%85%D9%82%D8%A7%D8%A8%D9%84-%D8%B4%D9%85%D8%B3-%D8%A2%D8%B0%D8%B1-%D8%A8%D8%AF%D9%88%D9%86-%D9%85%D8%B4%DA%A9%D9%84-%D8%A8%D8%B1%DA%AF%D8%B2%D8%A7%D8%B1-%D8%AE%D9%88%D8%A7%D9%87%D8%AF-%D8%B4%D8%AF","publishedAt":"2026-12-11T16:33:53","image":"https://cdn.isna.ir/d/2026/12/07/4/64085936.jpg","category":"other","lang":"fa","isBreaking":true},{"id":"23bc4eb1b6e343f1","title":"رجب‌زاده: تراکتور تیمی مدعی است/ برای کسب نتیجه خانگی با برنامه بازی می‌کنیم","summary":"شیراز-ایرنا- سرمربی تیم فوتبال فجر شهید سپاسی شیراز با بیان اینکه تراکتور از تیم‌های مدعی و برخوردار از بازیکنان باکیفیت فوتبال کشور است، گفت: برای کسب نتیجه در این دیدار خانگی باید با برنامه بازی کنیم و از حمایت هواداران پرشمار خود بهره ببریم.","source":"ایرنا","sourceId":"irna-general","sourceUrl":"https://www.irna.ir/news/86347101/%D8%B1%D8%AC%D8%A8-%D8%B2%D8%A7%D8%AF%D9%87-%D8%AA%D8%B1%D8%A7%DA%A9%D8%AA%D9%88%D8%B1-%D8%AA%DB%8C%D9%85%DB%8C-%D9%85%D8%AF%D8%B9%DB%8C-%D8%A7%D8%B3%D8%AA-%D8%A8%D8%B1%D8%A7%DB%8C-%DA%A9%D8%B3%D8%A8-%D9%86%D8%AA%DB%8C%D8%AC%D9%87-%D8%AE%D8%A7%D9%86%DA%AF%DB%8C-%D8%A8%D8%A7-%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87","publishedAt":"2026-12-11T16:07:11","image":"https://img9.irna.ir/d/r2/2026/12/11/4/173298077.jpg","category":"other","lang":"fa","isBreaking":true},{"id":"7590ef21617ef1ec","title":"منچستر یونایتد در «رققتی برای باور کردن» - پوچتینو","summary":"مائوریسیو پوچتینو، سرمربی منچستر یونایتد، می‌گوید برای اینکه بازیکنانش به روش‌هایش باور کنند، به نتایج نیاز دارد.","source":"بی‌بی‌سی اسپرت","sourceId":"fa-translated","sourceUrl":"https://www.bbc.co.uk/sport/football/articles/cmly797zdpy9o?at_medium=RSS&amp;at_campaign=rss","publishedAt":"2026-12-11T15:57:36.616170Z","image":"https://ichef.bbci.co.uk/ace/standard/800/cpsprodpb/76fd/live/992c2500-f572-11f1-9d6e-911d62292df9.jpg","category":"epl","lang":"fa","isBreaking":true},{"id":"33549f1fef1b5e92","title":"فوتبال دیلی","summary":"جان موری، ایان دنیس و علی بروس-بال درباره زندگی راوی‌ها و لیگ برتر صحبت می‌کنند.","source":"بی‌بی‌سی اسپرت","sourceId":"fa-translated","sourceUrl":"https://www.bbc.co.uk/sounds/play/m0035lts?at_medium=RSS&amp;at_campaign=rss","publishedAt":"2026-12-11T15:09:36.616170Z","image":"https://ichef.bbci.co.uk/images/ic/240x135/p0pmwxgk.jpg","category":"other","lang":"fa","isBreaking":true},{"id":"3844b5f453651b95","title":"هیبرنین و رنجرز به خاطر حوادث پیرولی تحقیق می‌شوند","summary":"هیبرنین و رنجرز، فینالیست‌های جام حذفی، پس از استفاده حامیانشان از مواد آتش‌بازی، با فرآیند انضباطی لیگ فوتبال اسکاتلند مواجه شده‌اند.","source":"بی‌بی‌سی اسپرت","sourceId":"fa-translated","sourceUrl":"https://www.bbc.co.uk/sport/football/articles/ckz7457pqxw8o?at_medium=RSS&amp;at_campaign=rss","publishedAt":"2026-12-11T14:21:36.616170Z","image":"https://ichef.bbci.co.uk/ace/standard/800/cpsprodpb/3cdc/live/1b3d3f50-f57a-11f1-bfbb-f7af3aca34ba.jpg","category":"other","lang":"fa","isBreaking":true},{"id":"facff1e86466646b","title":"کاونتری گزارشی به خاطر تاخیر در آغاز بازی منچستر یونایتد ارائه می‌دهد","summary":"کاونتری قصد دارد گزارشی را به لیگ برتر ارائه دهد به خاطر تاخیر در آغاز بازی هفته گذشته مقابل منچستر یونایتد.","source":"بی‌بی‌سی اسپرت","sourceId":"fa-translated","sourceUrl":"https://www.bbc.co.uk/sport/football/articles/cmn80q0dw93lo?at_medium=RSS&amp;at_campaign=rss","publishedAt":"2026-12-11T13:33:36.616170Z","image":"https://ichef.bbci.co.uk/ace/standard/800/cpsprodpb/6f38/live/fb231a40-f570-11f1-9d6e-911d62292df9.jpg","category":"epl","lang":"fa","isBreaking":false},{"id":"17dde7e9bbff4de6","title":"گری در برابر تصمیمات «عجولانه» ژانویه","summary":"دیوید_GRAY قول نمی‌دهد در ژانویه هیچ قرارداد «عجولانه» ببندد و می‌خواهد کیلمارنک را از درگیر شدن در مشکل سقوط نجات دهد.","source":"بی‌بی‌سی اسپرت","sourceId":"fa-translated","sourceUrl":"https://www.bbc.co.uk/sport/football/articles/cmkgd0glye7no?at_medium=RSS&amp;at_campaign=rss","publishedAt":"2026-12-11T12:45:36.616170Z","image":"https://ichef.bbci.co.uk/ace/standard/800/cpsprodpb/0697/live/f2db2b90-f573-11f1-9d6e-911d62292df9.jpg","category":"transfers","lang":"fa","isBreaking":false},{"id":"0035775b3666188d","title":"چرا هواداران اورتون پس از مساوی با فولام مایزز را هو کردند؟","summary":"اگر اورتون دو بار برتری خود را بر فولام از دست نمی‌داد، واکنش منفی هواداران رخ نمی‌داد.","source":"اسکای اسپرت","sourceId":"fa-translated","sourceUrl":"https://www.skysports.com/football/news/11095/13622708/why-everton-fans-were-booing-david-moyes-after-fulham-draw-with-january-transfer-window-on-the-horizon-reporter-notebook","publishedAt":"2026-12-11T11:57:36.616170Z","image":"https://e2.365dm.com/26/12/1920x1080/skysports-david-moyes-everton_7430564.jpg?20261211154422","category":"epl","lang":"fa","isBreaking":false},{"id":"d6caa846a902e6d0","title":"قرعه‌کشی جام جهانی زنان به صورت زنده! انگلیس و ایرلند شمالی در برزیل با چه تیم‌هایی بازی می‌کنند؟","summary":"","source":"اسکای اسپرت","sourceId":"fa-translated","sourceUrl":"https://www.skysports.com/football/live-blog/11095/13622723/womens-world-cup-draw-live-england-and-republic-of-ireland-to-find-out-opponents-for-2027-tournament-in-brazil","publishedAt":"2026-12-11T11:09:36.616170Z","image":"https://e0.365dm.com/26/12/1920x1080/skysports-football-womens-world-cup_7427663.jpg?20261208095801","category":"national","lang":"fa","isBreaking":false},{"id":"96f3e52c38c92d06","title":"تحقیق در مورد حسابداران منچستر سیتی آغاز شد","summary":"","source":"اسکای اسپرت","sourceId":"fa-translated","sourceUrl":"https://www.skysports.com/football/live-blog/11095/13593363/man-city-charges-latest-live-updates-appeal-news-and-reaction-after-guilty-verdict-from-independent-commission","publishedAt":"2026-12-11T10:21:36.616170Z","image":"https://e2.365dm.com/26/09/1920x1080/skysports-manchester-city-etihad-stadium_7364320.jpg?20260929171432","category":"epl","lang":"fa","isBreaking":false},{"id":"2436e5160ad637ca","title":"هیبرنین می‌تواند «تاریخ‌سازی» کند در فینال، می‌گوید ریدیک","summary":"مارینک ریدیک، سرمربی هیبرنین، می‌گوید این تیم فرصت «تاریخ‌سازی» در فینال جام حذفی اسکاتلند مقابل رنجرز را دارد.","source":"بی‌بی‌سی اسپرت","sourceId":"fa-translated","sourceUrl":"https://www.bbc.co.uk/sport/football/articles/cmglr3r1de55o?at_medium=RSS&amp;at_campaign=rss","publishedAt":"2026-12-11T09:33:36.616170Z","image":"https://ichef.bbci.co.uk/ace/standard/800/cpsprodpb/ed61/live/633ac9b0-f572-11f1-a11e-7d1d67700488.jpg","category":"other","lang":"fa","isBreaking":false},{"id":"5536de282e0a7707","title":"میدزفیلد-تاتنهام و فارست-لیورپول روی BBC پخش می‌شود","summary":"بی‌بی‌اسپورت دو بازی سوم جام حذفی را به صورت زنده در ژانویه پخش می‌کند؛ دیدار میدزفیلد تاون برابر تاتنهام و فارست برابر لیورپول انتخاب شده‌اند.","source":"بی‌بی‌سی اسپرت","sourceId":"fa-translated","sourceUrl":"https://www.bbc.co.uk/sport/football/articles/c65y1z198y09o?at_medium=RSS&amp;at_campaign=rss","publishedAt":"2026-12-11T08:45:36.616170Z","image":"https://ichef.bbci.co.uk/ace/standard/800/cpsprodpb/bd0a/live/296e53e0-f56e-11f1-9c5a-ffdeb61614b4.jpg","category":"transfers","lang":"fa","isBreaking":false},{"id":"a41dd22896a39ad4","title":"آخرین اخبار هال سیتی: کاروالو یکی از بازیکنان مورد علاقه آق chairman است، می‌گوید جاکیروویچ","summary":"","source":"اسکای اسپرت","sourceId":"fa-translated","sourceUrl":"https://www.skysports.com/football/live-blog/11095/13548674/hull-city-transfers-latest-news-rumours-and-gossip-live-updates-goals-and-highlights","publishedAt":"2026-12-11T07:57:36.616170Z","image":"https://e0.365dm.com/26/08/1920x1080/skysports-hull-city-club-blog_7326699.jpg?20260820165339","category":"other","lang":"fa","isBreaking":false},{"id":"64d2c68b95e3fa77","title":"آخرین اخبار منچستر یونایتد: پوچتینو از رشفورد برای درخشانی حمایت می‌کند و برونوی را «بی‌نظیر» می‌خواند","summary":"","source":"اسکای اسپرت","sourceId":"fa-translated","sourceUrl":"https://www.skysports.com/football/live-blog/11095/13025492/man-utd-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts","publishedAt":"2026-12-11T07:09:36.616170Z","image":"https://e1.365dm.com/26/11/1920x1080/skysports-premier-league-manchester-united_7403807.jpg?20261111114625","category":"epl","lang":"fa","isBreaking":false},{"id":"3c70981a7506f0b0","title":"آخرین اخبار چلسی: لاکروا بازمی‌گردد و آلونسو درباره برنامه‌های نقل و انتقالات ژانویه صحبت می‌کند","summary":"","source":"اسکای اسپرت","sourceId":"fa-translated","sourceUrl":"https://www.skysports.com/football/live-blog/11095/13025497/chelsea-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts","publishedAt":"2026-12-11T06:21:36.616170Z","image":"https://e2.365dm.com/26/10/1920x1080/skysports-chelsea-transfer_7378358.jpg?20261016150829","category":"transfers","lang":"fa","isBreaking":false},{"id":"55badc1e6da6c5d9","title":"لانکشیر میddlبرو میدلسبرو احتمالاً دوره تعطیلات را از دست می‌دهد","summary":"ویل لانکشیر، گلزن برتر چمپیونشیپ، به خاطر مصدومیت ران از چند بازی آینده میدلسبرو غایب خواهد بود.","source":"بی‌بی‌سی اسپرت","sourceId":"fa-translated","sourceUrl":"https://www.bbc.co.uk/sport/football/articles/cmvg2728zz8lo?at_medium=RSS&amp;at_campaign=rss","publishedAt":"2026-12-11T05:33:36.616170Z","image":"https://ichef.bbci.co.uk/ace/standard/800/cpsprodpb/311d/live/ec5683a0-f569-11f1-a11e-7d1d67700488.jpg","category":"other","lang":"fa","isBreaking":false},{"id":"8d291e6fbf215827","title":"لیبی برای میزبانی جام ملت‌های آفریقا در ۲۰۳۱ یا ۲۰۳۳ پیشنهاد می‌دهد","summary":"لیبی پیشنهاد میزبانی جام ملت‌های آفریقا (آفکان) را برای سال‌های ۲۰۳۱ یا ۲۰۳۳ ارائه می‌دهد، با وجود اینکه کشور توسط دو دولت رقیب اداره می‌شود.","source":"بی‌بی‌سی اسپرت","sourceId":"fa-translated","sourceUrl":"https://www.bbc.co.uk/sport/football/articles/ck05322ln8jro?at_medium=RSS&amp;at_campaign=rss","publishedAt":"2026-12-11T04:45:36.616170Z","image":"https://ichef.bbci.co.uk/ace/standard/800/cpsprodpb/03e2/live/0f86ba00-f4bd-11f1-adce-d13ac0b54061.jpg","category":"national","lang":"fa","isBreaking":false},{"id":"e4c3e20dd7c27ea9","title":"پیش‌بینی ای‌اف‌ال: لبخند و اخم در میان فراز و نشیب‌ها","summary":"بی‌بی‌اسپورت پنج بازی قابل توجه از مسابقات شنبه هفته در لیگ ای‌اف‌ال را معرفی می‌کند.","source":"بی‌بی‌سی اسپرت","sourceId":"fa-translated","sourceUrl":"https://www.bbc.co.uk/sport/football/articles/cw1md21zdlg9o?at_medium=RSS&amp;at_campaign=rss","publishedAt":"2026-12-11T03:57:36.616170Z","image":"https://ichef.bbci.co.uk/ace/standard/800/cpsprodpb/a75e/live/a841e020-f559-11f1-8195-9b194497d3ab.png","category":"epl","lang":"fa","isBreaking":false},{"id":"78aaa934127efc36","title":"آبردین و شورا ممکن است قرارداد جدیدی برای ورزشگاه امضا کنند - شایعه","summary":"آخرین اخبار در مورد انتقال ورزشگاه آبردین و جدایی مربی کیلمارنوک.","source":"بی‌بی‌سی اسپرت","sourceId":"fa-translated","sourceUrl":"https://www.bbc.co.uk/sport/football/articles/ckvg2ddd8plpo?at_medium=RSS&amp;at_campaign=rss","publishedAt":"2026-12-11T03:09:36.616170Z","image":"https://ichef.bbci.co.uk/ace/standard/800/cpsprodpb/4e84/live/07537ba0-f54b-11f1-a177-cdd300155b36.png","category":"transfers","lang":"fa","isBreaking":false},{"id":"1890b43a3244ad91","title":"ورتز بازگشته به فرم به عنوان بازیکن ماه لیگ برتر انتخاب شد","summary":"استیون جرارد، افسانه لیورپول، دلایل بهبود فرم بازیکن میانی فلوریان ورتز را برمی‌شمارد.","source":"بی‌بی‌سی اسپرت","sourceId":"fa-translated","sourceUrl":"https://www.bbc.co.uk/sport/football/articles/cq4gny1mlnr8o?at_medium=RSS&amp;at_campaign=rss","publishedAt":"2026-12-11T02:21:36.616170Z","image":"https://ichef.bbci.co.uk/ace/standard/800/cpsprodpb/f921/live/e38f2dc0-f556-11f1-a3b0-edb0cfb0b68a.jpg","category":"epl","lang":"fa","isBreaking":false}],"updatedAt":"2026-12-11T17:48:36.616170Z","feedStatus":[{"id":"bbc-fa","name":"بی‌بی‌سی فارسی","ok":true,"count":2,"error":null},{"id":"mehr","name":"خبرگزاری مهر","ok":true,"count":2,"error":null},{"id":"isna","name":"ایسنا","ok":true,"count":1,"error":null},{"id":"irna","name":"ایرنا","ok":true,"count":1,"error":null}]},
+  matches: {"ok":true,"live":[],"upcoming":[{"id":"2489585","league":"لیگ ۱ فرانسه","leagueFa":"لیگ ۱ فرانسه","leagueBadge":"https://r2.thesportsdb.com/images/media/league/badge/9f7z9d1742983155.png","homeTeam":"اوژه","awayTeam":"تولوز","homeBadge":"https://r2.thesportsdb.com/images/media/team/badge/lzdtbf1658753355.png","awayBadge":"https://r2.thesportsdb.com/images/media/team/badge/17eqox1688449282.png","homeScore":null,"awayScore":null,"status":"NS","statusFa":"شروع نشده","minute":"","live":false,"finished":false,"upcoming":true,"kickoff":"2026-12-11T19:45:00","venue":"Stade de l'Abbé Deschamps","country":"France","season":"2026-2027","round":"14","homeTeamFa":"اوژه","awayTeamFa":"تولوز"},{"id":"2489207","league":"لیگ هلند","leagueFa":"لیگ هلند","leagueBadge":"https://r2.thesportsdb.com/images/media/league/badge/5cdsu21725984946.png","homeTeam":"اوترخت","awayTeam":"فورتونا سیتارد","homeBadge":"https://r2.thesportsdb.com/images/media/team/badge/yuhha71625167104.png","awayBadge":"https://r2.thesportsdb.com/images/media/team/badge/aqr7it1685596947.png","homeScore":null,"awayScore":null,"status":"NS","statusFa":"شروع نشده","minute":"","live":false,"finished":false,"upcoming":true,"kickoff":"2026-12-12T15:30:00","venue":"Stadion Galgenwaard","country":"The Netherlands","season":"2026-2027","round":"16","homeTeamFa":"اوترخت","awayTeamFa":"فورتونا سیتارد"},{"id":"2646431","league":"لیگ MLS آمریکا","leagueFa":"لیگ MLS آمریکا","leagueBadge":"https://r2.thesportsdb.com/images/media/league/badge/dqo6r91549878326.png","homeTeam":"انگلند نو","awayTeam":"شارلوت","homeBadge":"https://r2.thesportsdb.com/images/media/team/badge/1ula2l1639493143.png","awayBadge":"https://r2.thesportsdb.com/images/media/team/badge/b6p4uz1595434047.png","homeScore":null,"awayScore":null,"status":"NS","statusFa":"شروع نشده","minute":"","live":false,"finished":false,"upcoming":true,"kickoff":"2026-12-12T23:30:00","venue":"Gillette Stadium","country":"United States","season":"2026-2027","round":"0","homeTeamFa":"انگلند نو","awayTeamFa":"شارلوت"},{"id":"2594601","league":"لیگ قهرمانان اروپا","leagueFa":"لیگ قهرمانان اروپا","leagueBadge":"https://r2.thesportsdb.com/images/media/league/badge/facv1u1742998896.png","homeTeam":"بودهو/گلیمت","awayTeam":"اتلتیکو مادرید","homeBadge":"https://r2.thesportsdb.com/images/media/team/badge/uqpwwx1449165943.png","awayBadge":"https://r2.thesportsdb.com/images/media/team/badge/0ulh3q1719984315.png","homeScore":null,"awayScore":null,"status":"NS","statusFa":"شروع نشده","minute":"","live":false,"finished":false,"upcoming":true,"kickoff":"2027-01-19T17:45:00","venue":"Aspmyra Stadion","country":"Norway","season":"2026-2027","round":"7","homeTeamFa":"بودهو/گلیمت","awayTeamFa":"اتلتیکو مادرید"},{"id":"2594852","league":"لیگ اروپا","leagueFa":"لیگ اروپا","leagueBadge":"https://r2.thesportsdb.com/images/media/league/badge/mlsr7d1718774547.png","homeTeam":"لیلستروم","awayTeam":"بورنموث","homeBadge":"https://r2.thesportsdb.com/images/media/team/badge/txpuvv1448823342.png","awayBadge":"https://r2.thesportsdb.com/images/media/team/badge/y08nak1534071116.png","homeScore":null,"awayScore":null,"status":"NS","statusFa":"شروع نشده","minute":"","live":false,"finished":false,"upcoming":true,"kickoff":"2027-01-21T17:45:00","venue":"Åråsen Stadion","country":"Norway","season":"2026-2027","round":"7","homeTeamFa":"لیلستروم","awayTeamFa":"بورنموث"}],"finished":[{"id":"2594920","league":"لیگ اروپا","leagueFa":"لیگ اروپا","leagueBadge":"https://r2.thesportsdb.com/images/media/league/badge/mlsr7d1718774547.png","homeTeam":"لوسکی صوفیه","awayTeam":"لیلستروم","homeBadge":"https://r2.thesportsdb.com/images/media/team/badge/9krgx71781149189.png","awayBadge":"https://r2.thesportsdb.com/images/media/team/badge/txpuvv1448823342.png","homeScore":3,"awayScore":3,"status":"FT","statusFa":"پایان","minute":"","live":false,"finished":true,"upcoming":false,"kickoff":"2026-12-10T20:00:00","venue":"Vasil Levski National Stadium","country":"Bulgaria","season":"2026-2027","round":"6","homeTeamFa":"لوسکی صوفیه","awayTeamFa":"لیلستروم"},{"id":"2594673","league":"لیگ قهرمانان اروپا","leagueFa":"لیگ قهرمانان اروپا","leagueBadge":"https://r2.thesportsdb.com/images/media/league/badge/facv1u1742998896.png","homeTeam":"لاسک لینز","awayTeam":"فنرباغچه","homeBadge":"https://r2.thesportsdb.com/images/media/team/badge/oox26l1683556395.png","awayBadge":"https://r2.thesportsdb.com/images/media/team/badge/twxxvs1448199691.png","homeScore":2,"awayScore":2,"status":"FT","statusFa":"پایان","minute":"","live":false,"finished":true,"upcoming":false,"kickoff":"2026-12-09T20:00:00","venue":"Raiffeisen Arena Linz","country":"Austria","season":"2026-2027","round":"6","homeTeamFa":"لاسک لینز","awayTeamFa":"فنرباغچه"},{"id":"2646259","league":"لیگ MLS آمریکا","leagueFa":"لیگ MLS آمریکا","leagueBadge":"https://r2.thesportsdb.com/images/media/league/badge/dqo6r91549878326.png","homeTeam":"ونکوور","awayTeam":"سن‌خوزه","homeBadge":"https://r2.thesportsdb.com/images/media/team/badge/tpwxpy1473536521.png","awayBadge":"https://r2.thesportsdb.com/images/media/team/badge/xyrqqt1420781048.png","homeScore":4,"awayScore":2,"status":"FT","statusFa":"پایان","minute":"","live":false,"finished":true,"upcoming":false,"kickoff":"2026-12-06T23:30:00","venue":"BC Place","country":"Canada","season":"2026-2027","round":"0","homeTeamFa":"ونکوور","awayTeamFa":"سن‌خوزه"},{"id":"2489571","league":"لیگ ۱ فرانسه","leagueFa":"لیگ ۱ فرانسه","leagueBadge":"https://r2.thesportsdb.com/images/media/league/badge/9f7z9d1742983155.png","homeTeam":"مارسی","awayTeam":"نیس","homeBadge":"https://r2.thesportsdb.com/images/media/team/badge/c6bazh1779212287.png","awayBadge":"https://r2.thesportsdb.com/images/media/team/badge/msy7ly1621593859.png","homeScore":1,"awayScore":0,"status":"FT","statusFa":"پایان","minute":"","live":false,"finished":true,"upcoming":false,"kickoff":"2026-12-06T19:45:00","venue":"Orange Vélodrome","country":"France","season":"2026-2027","round":"13","homeTeamFa":"مارسی","awayTeamFa":"نیس"}],"fetchedAt":"2026-12-11T17:48:36.616170Z"}
+};
+/* ===== fetch wrapper: try real API, fall back to embedded data ===== */
+(function () {
+  var EMBED = window.__FG_EMBED__;
+  var origFetch = (typeof window.fetch === 'function') ? window.fetch.bind(window) : null;
+
+  function embedResponse(data) {
+    return {
+      ok: true, status: 200, statusText: 'OK (offline)',
+      headers: { get: function () { return null; } },
+      json: function () { return Promise.resolve(data); },
+      text: function () { return Promise.resolve(JSON.stringify(data)); },
+      clone: function () { return embedResponse(data); }
+    };
+  }
+
+  function applyNewsQuery(data, query) {
+    var items = (data.items || []).slice();
+    var cat = query.cat, q = (query.q || '').trim().toLowerCase(), limit = parseInt(query.limit || '60', 10);
+    if (cat && cat !== 'all') {
+      items = items.filter(function (it) { return it.category === cat; });
+    }
+    if (q) {
+      items = items.filter(function (it) {
+        return (it.title || '').toLowerCase().indexOf(q) > -1 ||
+               (it.summary || '').toLowerCase().indexOf(q) > -1;
+      });
+    }
+    var total = items.length;
+    items = items.slice(0, limit);
+    return {
+      ok: true, count: items.length, total: total, offset: 0, limit: limit,
+      items: items, updatedAt: data.updatedAt, feedStatus: data.feedStatus || []
+    };
+  }
+
+  function resolveEmbedded(path, query) {
+    if (path === '/api/breaking') return embedResponse(EMBED.breaking);
+    if (path === '/api/matches') return embedResponse(EMBED.matches);
+    if (path === '/api/news') return embedResponse(applyNewsQuery(EMBED.news, query));
+    if (path === '/api/refresh/news' || path === '/api/refresh') {
+      return embedResponse({ ok: true, refreshed: true, note: 'offline' });
+    }
+    return null;
+  }
+
+  function parseApiUrl(urlStr) {
+    try {
+      var u = new URL(urlStr, location.href);
+      var q = {};
+      u.searchParams.forEach(function (v, k) { q[k] = v; });
+      return { pathname: u.pathname, query: q };
+    } catch (e) {
+      return { pathname: urlStr.split('?')[0], query: {} };
+    }
+  }
+
+  window.fetch = function (input, init) {
+    var urlStr = (typeof input === 'string') ? input : (input && input.url) || '';
+    var isApi = urlStr.indexOf('/api/') > -1;
+
+    if (isApi) {
+      var parsed = parseApiUrl(urlStr);
+      // حالت file:// — مستقیماً embed
+      if (location.protocol === 'file:') {
+        var emb = resolveEmbedded(parsed.pathname, parsed.query);
+        if (emb) return Promise.resolve(emb);
+      }
+      // حالت سرور — fetch واقعی با fallback
+      if (origFetch) {
+        return origFetch(input, init).then(function (r) {
+          if (!r.ok) {
+            var e = resolveEmbedded(parsed.pathname, parsed.query);
+            if (e) return e;
+          }
+          return r;
+        }).catch(function () {
+          var e2 = resolveEmbedded(parsed.pathname, parsed.query);
+          if (e2) return e2;
+          throw new Error('NetworkError when attempting to fetch resource.');
+        });
+      }
+      // بدون fetch اصلی
+      var e3 = resolveEmbedded(parsed.pathname, parsed.query);
+      if (e3) return Promise.resolve(e3);
+    }
+
+    if (origFetch) return origFetch(input, init);
+    return Promise.reject(new Error('fetch unavailable'));
+  };
+})();
+</script>
+</head>
+<body>
+<!-- ===== Navigation ===== -->
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="#home" class="brand">
+      <span class="brand-badge">⚽</span>
+      <span>
+        <span class="brand-name">FOOTBALL <span class="g">GALLERY</span></span>
+        <span class="brand-tag">گالری تصاویر فوتبال جهان</span>
+      </span>
+    </a>
+    <div class="nav-links">
+      <a href="#home" class="nav-link active">خانه</a>
+      <a href="#categories" class="nav-link">دسته‌بندی</a>
+      <a href="#gallery" class="nav-link">گالری</a>
+      <a href="#news" class="nav-link">اخبار</a>
+      <a href="#livescores" class="nav-link">نتایج زنده</a>
+      <a href="#special" class="nav-link">بخش ویژه</a>
+      <a href="#wallpapers" class="nav-link">والپیپر</a>
+    </div>
+    <a href="#gallery" class="nav-cta">مشاهده گالری</a>
+    <button class="menu-btn" id="menuBtn" aria-label="منو"><span></span></button>
+  </div>
+</nav>
+
+<!-- ===== Mobile Menu ===== -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#home">خانه</a>
+  <a href="#categories">دسته‌بندی</a>
+  <a href="#gallery">گالری</a>
+  <a href="#news">اخبار فوتبال</a>
+  <a href="#livescores">نتایج زنده</a>
+  <a href="#special">بخش ویژه</a>
+  <a href="#wallpapers">والپیپر</a>
+  <a href="#gallery" class="nav-cta">مشاهده گالری</a>
+</div>
+
+<!-- ===== Breaking News Ticker ===== -->
+<div class="breaking-bar" id="breakingBar">
+  <div class="breaking-label"><span class="bn-dot"></span> اخبار فوری</div>
+  <div class="breaking-track" id="breakingTrack">
+    <div class="breaking-item"><span class="bn-loading">در حال دریافت اخبار فوری…</span></div>
+  </div>
+</div>
+
+<!-- ===== Hero ===== -->
+<header class="hero" id="home">
+  <div class="hero-bg"><img src="https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/3f6556662c13.jpg" alt="استادیوم فوتبال" onerror="this.style.display='none'"></div>
+  <div class="hero-grid"></div>
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-badge"><span class="dot"></span> بروزرسانی شده — دیروز</div>
+      <h1>FOOTBALL <span class="g">GALLERY <span class="ball">⚽</span></span></h1>
+      <p>مرجع کامل تصاویر باکیفیت فوتبال؛ از سوپراستارهای جهان تا تیم‌های اسطوره‌ای و لحظات به‌یادماندنی زمین بازی. تصاویری که هر طرف‌دار فوتبالی باید ببیند.</p>
+      <div class="hero-actions">
+        <a href="#gallery" class="btn btn-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          کاوش گالری
+        </a>
+        <a href="#categories" class="btn btn-ghost">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          دسته‌بندی‌ها
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><div class="num" id="statTotal">۰</div><div class="lbl">تصویر باکیفیت</div></div>
+        <div class="stat"><div class="num" id="statCats">۱۰</div><div class="lbl">دسته‌بندی</div></div>
+        <div class="stat"><div class="num">4K</div><div class="lbl">کیفیت HD و 4K</div></div>
+        <div class="stat"><div class="num">۱۰۰٪</div><div class="lbl">رایگان</div></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ===== Live Scores ===== -->
+<section class="section ls-section" id="livescores">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow">Live Scores</div>
+      <h2 class="section-title">نتایج <span class="accent">زنده</span></h2>
+      <p class="section-sub">مسابقات در حال برگزاری، بازی‌های پیش‌رو و نتایج نهایی از معتبرترین لیگ‌های جهان — داده‌ها از TheSportsDB.</p>
+    </div>
+
+    <div class="ls-tabs reveal">
+      <button class="ls-tab active" data-lstab="live">
+        <span class="ls-tab-ico live-ico"></span> در حال برگزاری
+        <span class="ls-tab-cnt" id="lsCntLive">۰</span>
+      </button>
+      <button class="ls-tab" data-lstab="upcoming">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> مسابقات پیش‌رو
+        <span class="ls-tab-cnt" id="lsCntUp">۰</span>
+      </button>
+      <button class="ls-tab" data-lstab="finished">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg> نتایج نهایی
+        <span class="ls-tab-cnt" id="lsCntFin">۰</span>
+      </button>
+      <button class="ls-refresh" id="lsRefresh" title="بروزرسانی نتایج">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
+      </button>
+    </div>
+
+    <div class="ls-grid" id="lsGrid">
+      <div class="ls-empty">در حال بارگذاری نتایج…</div>
+    </div>
+    <div class="ls-updated">آخرین بروزرسانی: <span id="lsUpdated">—</span></div>
+  </div>
+</section>
+
+<!-- ===== Categories ===== -->
+<section class="section" id="categories">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow">Categories</div>
+      <h2 class="section-title">دسته‌بندی <span class="accent">تصاویر</span></h2>
+      <p class="section-sub">انتخاب دسته‌بندی موردعلاقه‌ات و کاوش در بهترین تصاویر بازیکنان و تیم‌های بزرگ جهان.</p>
+    </div>
+    <div class="cat-grid" id="catGrid"><!-- injected --></div>
+  </div>
+</section>
+
+<!-- ===== Gallery ===== -->
+<section class="section" id="gallery" style="padding-top:20px">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow">Gallery</div>
+      <h2 class="section-title">گالری <span class="accent">تصاویر</span></h2>
+      <p class="section-sub">فیلتر، جستجو و دانلود کن. روی هر عکس کلیک کن تا در اندازه بزرگ ببینی.</p>
+    </div>
+    <div class="gallery-controls reveal">
+      <div class="filters" id="filters"><!-- chips injected --></div>
+      <div class="gallery-mini-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="text" id="searchInput" placeholder="جستجوی نام بازیکن یا تیم...">
+      </div>
+    </div>
+    <div class="gallery-grid" id="galleryGrid"><!-- injected --></div>
+    <div class="no-results" id="noResults" style="display:none">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <h3 style="color:var(--white);font-size:1.3rem;margin-bottom:6px">نتیجه‌ای پیدا نشد</h3>
+      <p>عبارت جستجو یا فیلتر را تغییر بده.</p>
+    </div>
+    <div class="load-more-wrap">
+      <button class="btn-loadmore" id="loadMore" style="display:none">نمایش بیشتر</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Football News ===== -->
+<section class="section news-section" id="news">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow">World Football News</div>
+      <h2 class="section-title">آخرین اخبار <span class="accent">فوتبال جهان</span></h2>
+      <p class="section-sub">اخبار واقعی و به‌روز فوتبال از منابع معتبر جهانی (BBC Sport، Sky Sports، NYT، Diario AS) — به‌صورت خودکار بروزرسانی می‌شود.</p>
+    </div>
+
+    <div class="news-controls reveal">
+      <div class="news-filters" id="newsFilters">
+        <button class="nchip active" data-ncat="all">همه اخبار</button>
+        <button class="nchip" data-ncat="transfers">نقل‌وانتقالات</button>
+        <button class="nchip" data-ncat="champions">لیگ قهرمانان</button>
+        <button class="nchip" data-ncat="epl">لیگ انگلیس</button>
+        <button class="nchip" data-ncat="laliga">لالیگا</button>
+        <button class="nchip" data-ncat="seriea">سری آ</button>
+        <button class="nchip" data-ncat="bundesliga">بوندسلیگا</button>
+        <button class="nchip" data-ncat="lige1">لیگ فرانسه</button>
+        <button class="nchip" data-ncat="national">فوتبال ملی</button>
+        <button class="nchip" data-ncat="players">اخبار بازیکنان</button>
+      </div>
+      <div class="news-search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="text" id="newsSearch" placeholder="جستجوی بازیکن، تیم یا لیگ…">
+      </div>
+    </div>
+
+    <div class="news-meta reveal">
+      <div class="news-stats">
+        <span class="ns-pill"><span class="ns-dot"></span> <span id="newsCount">۰</span> خبر</span>
+        <span class="ns-pill ns-updated">آخرین بروزرسانی: <span id="newsUpdated">—</span></span>
+        <span class="ns-pill ns-feeds" id="newsFeeds" title="وضعیت منابع">منابع: —</span>
+      </div>
+      <button class="news-refresh-btn" id="newsRefresh">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
+        بروزرسانی اخبار
+      </button>
+    </div>
+
+    <div class="news-grid" id="newsGrid">
+      <div class="news-empty">در حال بارگذاری اخبار…</div>
+    </div>
+
+    <div class="news-loadmore-wrap">
+      <button class="btn-loadmore" id="newsLoadMore" style="display:none">نمایش اخبار بیشتر</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Special: Best photos ===== -->
+<section class="section" id="special" style="padding-top:30px">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow">Featured</div>
+      <h2 class="section-title">بخش <span class="accent">ویژه</span></h2>
+      <p class="section-sub">منتخب بهترین لحظات و تصاویر فوتبالی؛ از گل‌های تاریخی تا جشن‌های قهرمانی.</p>
+    </div>
+    <div class="feature-strip reveal">
+      <div class="feature-pill"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.4H22l-6 4.6 2.3 7.4-6.3-4.6-6.3 4.6 2.3-7.4-6-4.6h7.6z"/></svg></span><div><div class="ft-title">بهترین عکس‌ها</div><div class="ft-sub">منتخب سردبیر</div></div></div>
+      <div class="feature-pill"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2"/></svg></span><div><div class="ft-title">والپیپر موبایل</div><div class="ft-sub">عمودی و باکیفیت</div></div></div>
+      <div class="feature-pill"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span><div><div class="ft-title">والپیپر دسکتاپ</div><div class="ft-sub">وضوح بالا</div></div></div>
+      <div class="feature-pill"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span><div><div class="ft-title">کیفیت HD و 4K</div><div class="ft-sub">بدترین جزئیات</div></div></div>
+    </div>
+    <div class="special-grid" id="specialGrid"><!-- injected --></div>
+  </div>
+</section>
+
+<!-- ===== Wallpapers ===== -->
+<section class="section" id="wallpapers" style="background:linear-gradient(180deg,var(--bg-0),var(--bg-1));padding-top:30px">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow">Wallpapers</div>
+      <h2 class="section-title">والپیپر <span class="accent">HD و 4K</span></h2>
+      <p class="section-sub">تصاویر باکیفیت برای موبایل و دسکتاپ. روی عکس کلیک کن و دانلود کن.</p>
+    </div>
+    <div class="special-grid" id="wallGrid"><!-- injected --></div>
+  </div>
+</section>
+
+<!-- ===== Footer ===== -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#home" class="brand">
+          <span class="brand-badge">⚽</span>
+          <span><span class="brand-name">FOOTBALL <span class="g">GALLERY</span></span><span class="brand-tag">گالری تصاویر فوتبال جهان</span></span>
+        </a>
+        <p>Football Gallery بزرگ‌ترین آرشیو تصاویر باکیفیت فوتبال؛ از بازیکنان افسانه‌ای تا تیم‌های اسطوره‌ای و لحظات به‌یادماندنی زمین بازی.</p>
+        <div class="socials">
+          <a href="#" aria-label="اینستاگرام"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
+          <a href="#" aria-label="توییتر"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53A4.48 4.48 0 0 0 12 8v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/></svg></a>
+          <a href="#" aria-label="یوتیوب"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M23 12s0-3.5-.46-5.18a2.78 2.78 0 0 0-1.95-1.96C18.88 4.4 12 4.4 12 4.4s-6.88 0-8.59.46A2.78 2.78 0 0 0 1.46 6.82C1 8.5 1 12 1 12s0 3.5.46 5.18a2.78 2.78 0 0 0 1.95 1.96c1.71.46 8.59.46 8.59.46s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.96C23 15.5 23 12 23 12zM10 15.5v-7l6 3.5z"/></svg></a>
+          <a href="#" aria-label="تلگرام"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 4.5l-19 7.5 5 2 2 6 3-4 5 4z"/></svg></a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>دسته‌بندی‌ها</h4>
+        <a href="#gallery" data-cat="ronaldo">کریستیانو رونالدو</a>
+        <a href="#gallery" data-cat="messi">لیونل مسی</a>
+        <a href="#gallery" data-cat="mbappe">کیلیان امباپه</a>
+        <a href="#gallery" data-cat="neymar">نیمار</a>
+        <a href="#gallery" data-cat="haaland">ارلینگ هالند</a>
+        <a href="#gallery" data-cat="bellingham">جود بلینگام</a>
+      </div>
+      <div class="footer-col">
+        <h4>تیم‌ها</h4>
+        <a href="#gallery" data-cat="realmadrid">رئال مادرید</a>
+        <a href="#gallery" data-cat="barcelona">بارسلونا</a>
+        <a href="#gallery" data-cat="manutd">منچستریونایتد</a>
+        <a href="#gallery" data-cat="national">تیم ملی کشورها</a>
+        <a href="#wallpapers">والپیپر</a>
+        <a href="#special">بخش ویژه</a>
+      </div>
+      <div class="footer-col">
+        <h4>سایت</h4>
+        <a href="#home">خانه</a>
+        <a href="#categories">دسته‌بندی‌ها</a>
+        <a href="#gallery">گالری</a>
+        <a href="#news">اخبار فوتبال</a>
+        <a href="#livescores">نتایج زنده</a>
+        <a href="#special">بخش ویژه</a>
+        <a href="#wallpapers">والپیپرها</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div>© ۲۰۲۶ Football Gallery — تمام حقوق محفوظ است.</div>
+      <div>ساخته‌شده با <span class="heart">❤</span> برای طرفداران فوتبال</div>
+    </div>
+  </div>
+</footer>
+
+<!-- ===== Lightbox ===== -->
+<div class="lightbox" id="lightbox">
+  <button class="lb-close" id="lbClose" aria-label="بستن"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button class="lb-nav lb-prev" id="lbPrev" aria-label="قبلی"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <button class="lb-nav lb-next" id="lbNext" aria-label="بعدی"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 6l6 6-6 6"/></svg></button>
+  <div class="lb-wrap">
+    <div class="lb-img-box">
+      <div class="lb-loader" id="lbLoader"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.2-8.5" stroke-linecap="round"/></svg></div>
+      <img class="lb-img" id="lbImg" alt="">
+    </div>
+    <div class="lb-bar">
+      <div class="lb-info">
+        <div class="lb-title" id="lbTitle">—</div>
+        <div class="lb-meta"><span class="lb-cat" id="lbCat">—</span><span id="lbRes">—</span><span>•</span><span id="lbCount">۰ / ۰</span></div>
+      </div>
+      <div class="lb-actions">
+        <button class="lb-btn lb-like" id="lbLike"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg><span id="lbLikeText">لایک</span></button>
+        <button class="lb-btn lb-download" id="lbDownload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>دانلود</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Toast ===== -->
+<div class="toast" id="toast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg><span id="toastMsg">—</span></div>
+
+<script>
+/* ===== DATA (injected by build script) ===== */
+const CATEGORIES = [{"key": "all", "fa": "همه", "en": "ALL", "tag": ""}, {"key": "ronaldo", "fa": "کریستیانو رونالدو", "en": "RONALDO", "tag": "CR7"}, {"key": "messi", "fa": "لیونل مسی", "en": "MESSI", "tag": "GOAT"}, {"key": "mbappe", "fa": "کیلیان امباپه", "en": "MBAPPE", "tag": "FR"}, {"key": "neymar", "fa": "نیمار", "en": "NEYMAR", "tag": "BR"}, {"key": "haaland", "fa": "ارلینگ هالند", "en": "HAALAND", "tag": "CITY"}, {"key": "bellingham", "fa": "جود بلینگام", "en": "BELLINGHAM", "tag": "RM"}, {"key": "realmadrid", "fa": "رئال مادرید", "en": "REAL MADRID", "tag": "CLUB"}, {"key": "barcelona", "fa": "بارسلونا", "en": "BARCELONA", "tag": "CLUB"}, {"key": "manutd", "fa": "منچستریونایتد", "en": "MAN UNITED", "tag": "CLUB"}, {"key": "national", "fa": "تیم ملی کشورها", "en": "NATIONAL TEAMS", "tag": "WC"}];
+const IMAGES = [{"id": "ronaldo-0", "cat": "ronaldo", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/5223f4a259bd.jpg", "title": "CR7 Strike", "fa": "ضربه CR7", "team": "پرتغال", "w": 1200, "h": 1200, "hd": true, "res4k": false, "isNew": true, "pop": true, "wallpaper": false}, {"id": "ronaldo-1", "cat": "ronaldo", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/342bab2837b1.jpeg", "title": "Siuuu Celebration", "fa": "جشن سیوو", "team": "پرتغال", "w": 1440, "h": 810, "hd": true, "res4k": false, "isNew": false, "pop": false, "wallpaper": true}, {"id": "ronaldo-2", "cat": "ronaldo", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/9e6dd856b862.jpg", "title": "Portugal Legend", "fa": "افسانه پرتغال", "team": "پرتغال", "w": 2000, "h": 1333, "hd": true, "res4k": true, "isNew": false, "pop": false, "wallpaper": true}, {"id": "ronaldo-3", "cat": "ronaldo", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/966a7730b579.jpg", "title": "Free Kick Master", "fa": "استاد ضربه آزاد", "team": "النصر", "w": 2560, "h": 1706, "hd": true, "res4k": true, "isNew": false, "pop": false, "wallpaper": true}, {"id": "ronaldo-4", "cat": "ronaldo", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/ec418e57ed40.jpg", "title": "Champions League King", "fa": "پادشاه لیگ قهرمانان", "team": "رئال مادرید", "w": 977, "h": 1390, "hd": false, "res4k": false, "isNew": false, "pop": true, "wallpaper": false}, {"id": "ronaldo-5", "cat": "ronaldo", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/41b01b2ae9ca.jpg", "title": "Header Goal", "fa": "گل سر", "team": "منچستریونایتد", "w": 1280, "h": 640, "hd": true, "res4k": false, "isNew": true, "pop": false, "wallpaper": true}, {"id": "messi-0", "cat": "messi", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/461990b33647.jpg", "title": "Magician Dribble", "fa": " دریبل جادویی", "team": "آرژانتین", "w": 3413, "h": 2246, "hd": true, "res4k": true, "isNew": true, "pop": true, "wallpaper": true}, {"id": "messi-1", "cat": "messi", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/ce6851315385.jpg", "title": "World Cup Glory", "fa": "افتخار جام جهانی", "team": "آرژانتین", "w": 2000, "h": 1333, "hd": true, "res4k": true, "isNew": false, "pop": false, "wallpaper": true}, {"id": "messi-2", "cat": "messi", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/a5b8a0515e47.jpg", "title": "Left Foot Magic", "fa": "جادوی پای چپ", "team": "اینتر میامی", "w": 3000, "h": 2000, "hd": true, "res4k": true, "isNew": false, "pop": false, "wallpaper": true}, {"id": "messi-3", "cat": "messi", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/239595eb8bbe.jpg", "title": "Barca Icon", "fa": "نماد بارسا", "team": "بارسلونا", "w": 2845, "h": 2297, "hd": true, "res4k": true, "isNew": false, "pop": false, "wallpaper": false}, {"id": "messi-4", "cat": "messi", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/efcf85cb9124.jpg", "title": "Ballon d'Or Winner", "fa": "برنده توپ طلا", "team": "آرژانتین", "w": 1280, "h": 720, "hd": true, "res4k": false, "isNew": false, "pop": true, "wallpaper": true}, {"id": "messi-5", "cat": "messi", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/0c22bb2bda6e.jpg", "title": "Playmaker Vision", "fa": "بینش بازی‌ساز", "team": "آرژانتین", "w": 1280, "h": 1280, "hd": true, "res4k": false, "isNew": true, "pop": false, "wallpaper": false}, {"id": "mbappe-0", "cat": "mbappe", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/29e7457418fe.jpg", "title": "Lightning Sprint", "fa": "سرعت برق", "team": "فرانسه", "w": 1920, "h": 1079, "hd": true, "res4k": true, "isNew": true, "pop": true, "wallpaper": true}, {"id": "mbappe-1", "cat": "mbappe", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/4c6c4ae52979.jpg", "title": "France Hero", "fa": "قهرمان فرانسه", "team": "فرانسه", "w": 866, "h": 1390, "hd": false, "res4k": false, "isNew": false, "pop": false, "wallpaper": false}, {"id": "mbappe-2", "cat": "mbappe", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/adf3041d34e7.jpeg", "title": "PSG Star", "fa": "ستاره پاری سن ژرمن", "team": "پاری سن ژرمن", "w": 1224, "h": 1530, "hd": true, "res4k": false, "isNew": false, "pop": false, "wallpaper": false}, {"id": "mbappe-3", "cat": "mbappe", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/f4a11599174a.jpg", "title": "World Cup Final", "fa": "فینال جام جهانی", "team": "فرانسه", "w": 1200, "h": 740, "hd": true, "res4k": false, "isNew": false, "pop": false, "wallpaper": true}, {"id": "mbappe-4", "cat": "mbappe", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/e6f21474d382.jpg", "title": "Speed Demon", "fa": "دیو سرعت", "team": "رئال مادرید", "w": 1280, "h": 1280, "hd": true, "res4k": false, "isNew": false, "pop": true, "wallpaper": false}, {"id": "mbappe-5", "cat": "mbappe", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/8acaf6f52db5.jpg", "title": "Goal Machine", "fa": "ماشین گلزنی", "team": "فرانسه", "w": 1280, "h": 720, "hd": true, "res4k": false, "isNew": true, "pop": false, "wallpaper": true}, {"id": "neymar-0", "cat": "neymar", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/1a8aef24605e.jpg", "title": "Samba Skills", "fa": "مهارت‌های سامبا", "team": "برزیل", "w": 3831, "h": 2550, "hd": true, "res4k": true, "isNew": true, "pop": true, "wallpaper": true}, {"id": "neymar-1", "cat": "neymar", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/2618c1a664bd.jpg", "title": "Brazil Wizard", "fa": "جادوگر برزیل", "team": "برزیل", "w": 1280, "h": 720, "hd": true, "res4k": false, "isNew": false, "pop": false, "wallpaper": true}, {"id": "neymar-2", "cat": "neymar", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/7c1b95de363c.jpg", "title": "Rainbow Flick", "fa": "رنگین‌کمان", "team": "الاهلی", "w": 1024, "h": 985, "hd": true, "res4k": false, "isNew": false, "pop": false, "wallpaper": false}, {"id": "neymar-3", "cat": "neymar", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/49b61205ce91.jpg", "title": "Santos Prodigy", "fa": "اعجوبه سانتوس", "team": "سانتوس", "w": 1500, "h": 1000, "hd": true, "res4k": false, "isNew": false, "pop": false, "wallpaper": true}, {"id": "neymar-4", "cat": "neymar", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/3bc48b2f9782.jpg", "title": "Nutmeg King", "fa": "پادشاه لای", "team": "برزیل", "w": 1080, "h": 1350, "hd": true, "res4k": false, "isNew": false, "pop": true, "wallpaper": false}, {"id": "neymar-5", "cat": "neymar", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/0c35ff18dc93.jpg", "title": "Creative Force", "fa": "قدرت خلاق", "team": "پاری سن ژرمن", "w": 1248, "h": 702, "hd": true, "res4k": false, "isNew": true, "pop": false, "wallpaper": true}, {"id": "haaland-0", "cat": "haaland", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/5771b9317830.jpg", "title": "Cyborg Goal", "fa": "گل سایبورگ", "team": "منچسترسیتی", "w": 1280, "h": 720, "hd": true, "res4k": false, "isNew": true, "pop": true, "wallpaper": true}, {"id": "haaland-1", "cat": "haaland", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/903ce3b5eb52.jpg", "title": "Norwegian Beast", "fa": "وحش نروژی", "team": "نروژ", "w": 3840, "h": 2160, "hd": true, "res4k": true, "isNew": false, "pop": false, "wallpaper": true}, {"id": "haaland-2", "cat": "haaland", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/a0d4124f59a2.jpg", "title": "City Striker", "fa": "مهاجم سیتی", "team": "منچسترسیتی", "w": 1200, "h": 675, "hd": true, "res4k": false, "isNew": false, "pop": false, "wallpaper": true}, {"id": "haaland-3", "cat": "haaland", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/a870ccae2983.jpeg", "title": "Header Power", "fa": "قدرت سر", "team": "منچسترسیتی", "w": 2000, "h": 1333, "hd": true, "res4k": true, "isNew": false, "pop": false, "wallpaper": true}, {"id": "haaland-4", "cat": "haaland", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/62adf138cddc.jpg", "title": "Premier League Star", "fa": "ستاره لیگ برتر", "team": "منچسترسیتی", "w": 4791, "h": 3194, "hd": true, "res4k": true, "isNew": false, "pop": true, "wallpaper": true}, {"id": "haaland-5", "cat": "haaland", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/d19222a4a2a8.jpg", "title": "Goal Celebration", "fa": "جشن گل", "team": "نروژ", "w": 3840, "h": 2160, "hd": true, "res4k": true, "isNew": true, "pop": false, "wallpaper": true}, {"id": "bellingham-0", "cat": "bellingham", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/a85bc96d7538.jpg", "title": "Real Madrid Star", "fa": "ستاره رئال", "team": "رئال مادرید", "w": 1600, "h": 1175, "hd": true, "res4k": false, "isNew": true, "pop": true, "wallpaper": false}, {"id": "bellingham-1", "cat": "bellingham", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/e88752561156.png", "title": "England Talent", "fa": "استعداد انگلیس", "team": "انگلیس", "w": 986, "h": 1971, "hd": false, "res4k": false, "isNew": false, "pop": false, "wallpaper": false}, {"id": "bellingham-2", "cat": "bellingham", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/bc9fb37ca19f.jpg", "title": "Bellingham Pose", "fa": "ژست بلینگام", "team": "رئال مادرید", "w": 2000, "h": 1125, "hd": true, "res4k": true, "isNew": false, "pop": false, "wallpaper": true}, {"id": "bellingham-3", "cat": "bellingham", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/df5261679e40.jpg", "title": "Midfield Maestro", "fa": "استاد هافبک", "team": "انگلیس", "w": 819, "h": 1024, "hd": false, "res4k": false, "isNew": false, "pop": false, "wallpaper": false}, {"id": "bellingham-4", "cat": "bellingham", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/993266c8a13e.jpg", "title": "Young Lion", "fa": "شیر جوان", "team": "انگلیس", "w": 7356, "h": 4904, "hd": true, "res4k": true, "isNew": false, "pop": true, "wallpaper": true}, {"id": "bellingham-5", "cat": "bellingham", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/e1939bbe5c06.jpg", "title": "La Liga Debut", "fa": "اولین بازی لالیگا", "team": "رئال مادرید", "w": 2000, "h": 1333, "hd": true, "res4k": true, "isNew": true, "pop": false, "wallpaper": true}, {"id": "realmadrid-0", "cat": "realmadrid", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/cbf93babfa47.jpg", "title": "Los Blancos", "fa": "لوس بلانکوس", "team": "رئال مادرید", "w": 1530, "h": 1920, "hd": true, "res4k": false, "isNew": true, "pop": true, "wallpaper": false}, {"id": "realmadrid-1", "cat": "realmadrid", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/36cb35d6a91a.jpg", "title": "Bernabeu Night", "fa": "شب برنابئو", "team": "رئال مادرید", "w": 1300, "h": 1022, "hd": true, "res4k": false, "isNew": false, "pop": false, "wallpaper": false}, {"id": "realmadrid-2", "cat": "realmadrid", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/eeef973e4e7c.jpg", "title": "Champions of Europe", "fa": "قهرمانان اروپا", "team": "رئال مادرید", "w": 3977, "h": 2236, "hd": true, "res4k": true, "isNew": false, "pop": false, "wallpaper": true}, {"id": "realmadrid-3", "cat": "realmadrid", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/bdbe760e78fc.jpg", "title": "Galacticos", "fa": "галاکتیکوس", "team": "رئال مادرید", "w": 1500, "h": 939, "hd": true, "res4k": false, "isNew": false, "pop": false, "wallpaper": true}, {"id": "realmadrid-4", "cat": "realmadrid", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/72a8928a9356.jpg", "title": "Madrid Squad", "fa": "ترکیب مادرید", "team": "رئال مادرید", "w": 1300, "h": 955, "hd": true, "res4k": false, "isNew": false, "pop": true, "wallpaper": false}, {"id": "realmadrid-5", "cat": "realmadrid", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/858f335845d7.jpg", "title": "White Jersey Pride", "fa": "افتخار پیراهن سفید", "team": "رئال مادرید", "w": 1100, "h": 763, "hd": true, "res4k": false, "isNew": true, "pop": false, "wallpaper": false}, {"id": "barcelona-0", "cat": "barcelona", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/018fecae1599.jpg", "title": "Camp Nou Magic", "fa": "جادوی نیوکمپ", "team": "بارسلونا", "w": 2400, "h": 1588, "hd": true, "res4k": true, "isNew": true, "pop": true, "wallpaper": true}, {"id": "barcelona-1", "cat": "barcelona", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/022f9cbcf67a.jpg", "title": "Barca DNA", "fa": "DNA بارسا", "team": "بارسلونا", "w": 1200, "h": 750, "hd": true, "res4k": false, "isNew": false, "pop": false, "wallpaper": true}, {"id": "barcelona-2", "cat": "barcelona", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/1693a3729838.jpg", "title": "Catalan Pride", "fa": "افتخار کاتالان", "team": "بارسلونا", "w": 1080, "h": 757, "hd": true, "res4k": false, "isNew": false, "pop": false, "wallpaper": false}, {"id": "barcelona-3", "cat": "barcelona", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/9b6b4ea5c2a9.jpg", "title": "La Masia Spirit", "fa": "روح لا ماسیا", "team": "بارسلونا", "w": 1200, "h": 1200, "hd": true, "res4k": false, "isNew": false, "pop": false, "wallpaper": false}, {"id": "barcelona-4", "cat": "barcelona", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/43a0f22fe5b3.jpeg", "title": "Tiki Taka", "fa": "تیکی تاکا", "team": "بارسلونا", "w": 2000, "h": 1333, "hd": true, "res4k": true, "isNew": false, "pop": true, "wallpaper": true}, {"id": "barcelona-5", "cat": "barcelona", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/7d3447c26003.jpg", "title": "Blaugrana Stars", "fa": "ستارگان بلوگرانا", "team": "بارسلونا", "w": 4845, "h": 3230, "hd": true, "res4k": true, "isNew": true, "pop": false, "wallpaper": true}, {"id": "manutd-0", "cat": "manutd", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/d53cfe627415.jpg", "title": "Red Devils", "fa": "شیاطین سرخ", "team": "منچستریونایتد", "w": 3905, "h": 2929, "hd": true, "res4k": true, "isNew": true, "pop": true, "wallpaper": false}, {"id": "manutd-1", "cat": "manutd", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/4834b7a8010a.jpg", "title": "Old Trafford", "fa": "الدترافورد", "team": "منچستریونایتد", "w": 3000, "h": 1500, "hd": true, "res4k": true, "isNew": false, "pop": false, "wallpaper": true}, {"id": "manutd-2", "cat": "manutd", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/88b2b99ec746.jpeg", "title": "Theatre of Dreams", "fa": "تئاتر رویاها", "team": "منچستریونایتد", "w": 1440, "h": 1800, "hd": true, "res4k": false, "isNew": false, "pop": false, "wallpaper": false}, {"id": "manutd-3", "cat": "manutd", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/7ea04d074eb8.jpg", "title": "United Squad", "fa": "ترکیب یونایتد", "team": "منچستریونایتد", "w": 1080, "h": 1440, "hd": true, "res4k": false, "isNew": false, "pop": false, "wallpaper": false}, {"id": "manutd-4", "cat": "manutd", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/35aa3ad8dcfb.jpg", "title": "Premier Glory", "fa": "افتخار لیگ برتر", "team": "منچستریونایتد", "w": 1200, "h": 675, "hd": true, "res4k": false, "isNew": false, "pop": true, "wallpaper": true}, {"id": "manutd-5", "cat": "manutd", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/092b1160f469.jpg", "title": "Red Army", "fa": "ارتش سرخ", "team": "منچستریونایتد", "w": 1919, "h": 1080, "hd": true, "res4k": true, "isNew": true, "pop": false, "wallpaper": true}, {"id": "national-0", "cat": "national", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/281cf6fac3e9.jpg", "title": "World Cup Trophy", "fa": "جام جهانی", "team": "فیفا", "w": 1200, "h": 1200, "hd": true, "res4k": false, "isNew": true, "pop": true, "wallpaper": false}, {"id": "national-1", "cat": "national", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/ca3312e0bbd2.jpg", "title": "National Pride", "fa": "افتخار ملی", "team": "تیم‌های ملی", "w": 1294, "h": 728, "hd": true, "res4k": false, "isNew": false, "pop": false, "wallpaper": true}, {"id": "national-2", "cat": "national", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/05e90bea97bf.jpg", "title": "Fans Celebration", "fa": "جشن تماشاگران", "team": "تیم‌های ملی", "w": 3840, "h": 2560, "hd": true, "res4k": true, "isNew": false, "pop": false, "wallpaper": true}, {"id": "national-3", "cat": "national", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/1f362c117f2f.jpg", "title": "Country Colors", "fa": "رنگ‌های کشور", "team": "تیم‌های ملی", "w": 1000, "h": 1524, "hd": true, "res4k": false, "isNew": false, "pop": false, "wallpaper": false}, {"id": "national-4", "cat": "national", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/89d76bae6a40.jpg", "title": "International Stars", "fa": "ستارگان بین‌المللی", "team": "تیم‌های ملی", "w": 2200, "h": 1100, "hd": true, "res4k": true, "isNew": false, "pop": true, "wallpaper": true}, {"id": "national-5", "cat": "national", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/41d8b3600842.jpg", "title": "Global Game", "fa": "بازی جهانی", "team": "فیفا", "w": 5761, "h": 3841, "hd": true, "res4k": true, "isNew": true, "pop": false, "wallpaper": true}, {"id": "wallpaper-0", "cat": "wallpaper", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/6f6a00fa0a1e.jpg", "title": "Stadium Lights", "fa": "چراغ‌های استادیوم", "team": "والپیپر", "w": 1500, "h": 1101, "hd": true, "res4k": false, "isNew": true, "pop": true, "wallpaper": true}, {"id": "wallpaper-1", "cat": "wallpaper", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/3521f1088a94.jpg", "title": "Green Pitch", "fa": "زمین سبز", "team": "والپیپر", "w": 1344, "h": 768, "hd": true, "res4k": false, "isNew": false, "pop": false, "wallpaper": true}, {"id": "wallpaper-2", "cat": "wallpaper", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/edacf9aa9a34.jpg", "title": "Night Match", "fa": "مسابقه شب", "team": "والپیپر", "w": 675, "h": 1200, "hd": false, "res4k": false, "isNew": false, "pop": false, "wallpaper": true}, {"id": "wallpaper-3", "cat": "wallpaper", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/dfd24a6c0166.jpg", "title": "Empty Arena", "fa": "ورزشگاه خالی", "team": "والپیپر", "w": 3000, "h": 3750, "hd": true, "res4k": true, "isNew": false, "pop": false, "wallpaper": true}, {"id": "wallpaper-4", "cat": "wallpaper", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/37142271a35f.jpg", "title": "Football Field", "fa": "زمین فوتبال", "team": "والپیپر", "w": 1500, "h": 1267, "hd": true, "res4k": false, "isNew": false, "pop": true, "wallpaper": true}, {"id": "wallpaper-5", "cat": "wallpaper", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/4161bd8d9c8b.jpg", "title": "Dramatic Atmosphere", "fa": "فضای دراماتیک", "team": "والپیپر", "w": 1920, "h": 1288, "hd": true, "res4k": true, "isNew": true, "pop": false, "wallpaper": true}, {"id": "action-0", "cat": "action", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/7fdd9dcd10ee.jpg", "title": "Power Shot", "fa": "ضربه قدرتمند", "team": "اکشن", "w": 1600, "h": 1167, "hd": true, "res4k": false, "isNew": true, "pop": true, "wallpaper": true}, {"id": "action-1", "cat": "action", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/ca8a8c270369.jpg", "title": "Mid Air", "fa": "در هوا", "team": "اکشن", "w": 1300, "h": 748, "hd": true, "res4k": false, "isNew": false, "pop": false, "wallpaper": true}, {"id": "action-2", "cat": "action", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/3f6556662c13.jpg", "title": "Tackle Battle", "fa": "نبرد تکل", "team": "اکشن", "w": 6000, "h": 4002, "hd": true, "res4k": true, "isNew": false, "pop": false, "wallpaper": true}, {"id": "action-3", "cat": "action", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/d5124cff1102.jpg", "title": "Goal Kick", "fa": "ضربه دروازه", "team": "اکشن", "w": 1080, "h": 900, "hd": true, "res4k": false, "isNew": false, "pop": false, "wallpaper": true}, {"id": "action-4", "cat": "action", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/6d4942845cef.jpg", "title": "Sprint Duel", "fa": "دوئت سرعت", "team": "اکشن", "w": 1920, "h": 1080, "hd": true, "res4k": true, "isNew": false, "pop": true, "wallpaper": true}, {"id": "action-5", "cat": "action", "url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/10203b3c524e.jpg", "title": "Ball Control", "fa": "کنترل توپ", "team": "اکشن", "w": 1280, "h": 720, "hd": true, "res4k": false, "isNew": true, "pop": false, "wallpaper": true}];
+const HERO_IMG = "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/3f6556662c13.jpg";
+
+/* ===== Persian digit helper ===== */
+function faNum(n){return String(n).replace(/[0-9]/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d])}
+
+/* ===== State ===== */
+let state = {
+  filter: 'all',
+  search: '',
+  visible: 12,
+  lbIndex: 0,
+  lbList: []
+};
+const LIKES_KEY = 'fg_likes';
+let likes = JSON.parse(localStorage.getItem(LIKES_KEY) || '{}');
+
+/* ===== Icons ===== */
+const ICO_HEART = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
+const ICO_DOWNLOAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>';
+
+/* ===== Build categories ===== */
+function buildCategories(){
+  const grid = document.getElementById('catGrid');
+  const cats = CATEGORIES.filter(c=>c.key!=='all');
+  grid.innerHTML = cats.map((c,i)=>{
+    const count = IMAGES.filter(im=>im.cat===c.key).length;
+    const cover = IMAGES.find(im=>im.cat===c.key) || IMAGES[i];
+    return `<div class="cat-card reveal" data-cat="${c.key}" style="transition-delay:${i*40}ms">
+      <img class="cat-img" src="${cover.url}" alt="${c.fa}" loading="lazy" onerror="this.style.opacity=0">
+      <div class="cat-overlay"></div>
+      ${c.tag?`<div class="cat-tag">${c.tag}</div>`:''}
+      <div class="cat-info">
+        <div class="cat-name">${c.en}</div>
+        <div class="cat-name fa">${c.fa}</div>
+        <span class="cat-count">${faNum(count)} عکس</span>
+      </div>
+    </div>`;
+  }).join('');
+  grid.querySelectorAll('.cat-card').forEach(card=>{
+    card.addEventListener('click',()=>{
+      const cat = card.dataset.cat;
+      state.filter = cat;
+      state.search = '';
+      const si = document.getElementById('searchInput'); if(si) si.value='';
+      updateChips();
+      renderGallery(true);
+      document.getElementById('gallery').scrollIntoView({behavior:'smooth',block:'start'});
+    });
+  });
+}
+
+/* ===== Build filter chips ===== */
+function buildFilters(){
+  const f = document.getElementById('filters');
+  f.innerHTML = CATEGORIES.map(c=>{
+    const cnt = c.key==='all'?IMAGES.length:IMAGES.filter(im=>im.cat===c.key).length;
+    return `<button class="chip${c.key==='all'?' active':''}" data-cat="${c.key}">${c.fa}<span class="cnt">${faNum(cnt)}</span></button>`;
+  }).join('');
+  f.querySelectorAll('.chip').forEach(ch=>{
+    ch.addEventListener('click',()=>{
+      state.filter = ch.dataset.cat;
+      state.search = '';
+      const si=document.getElementById('searchInput'); if(si) si.value='';
+      updateChips();
+      renderGallery(true);
+    });
+  });
+}
+function updateChips(){
+  document.querySelectorAll('.chip').forEach(ch=>{
+    ch.classList.toggle('active', ch.dataset.cat===state.filter);
+  });
+}
+
+/* ===== Filter images ===== */
+function getFiltered(){
+  const q = state.search.trim().toLowerCase();
+  return IMAGES.filter(im=>{
+    const okCat = state.filter==='all' || im.cat===state.filter;
+    if(!okCat) return false;
+    if(!q) return true;
+    return (im.title||'').toLowerCase().includes(q)
+      || (im.fa||'').toLowerCase().includes(q)
+      || (im.team||'').toLowerCase().includes(q)
+      || (catFa(im.cat)||'').toLowerCase().includes(q)
+      || (catEn(im.cat)||'').toLowerCase().includes(q);
+  });
+}
+function catFa(k){const c=CATEGORIES.find(x=>x.key===k);return c?c.fa:''}
+function catEn(k){const c=CATEGORIES.find(x=>x.key===k);return c?c.en:''}
+
+/* ===== Render gallery ===== */
+function renderGallery(reset){
+  if(reset){state.visible=12}
+  const list = getFiltered();
+  const grid = document.getElementById('galleryGrid');
+  const noRes = document.getElementById('noResults');
+  const loadMore = document.getElementById('loadMore');
+  if(list.length===0){
+    grid.innerHTML='';
+    noRes.style.display='block';
+    loadMore.style.display='none';
+    return;
+  }
+  noRes.style.display='none';
+  const slice = list.slice(0,state.visible);
+  grid.innerHTML = slice.map((im,idx)=>{
+    const liked = !!likes[im.id];
+    const land = im.w && im.h && (Number(im.w)/Number(im.h) > 1.3);
+    const badges = [];
+    if(im.res4k) badges.push('<span class="badge badge-4k">4K</span>');
+    else if(im.hd) badges.push('<span class="badge badge-hd">HD</span>');
+    if(im.isNew) badges.push('<span class="badge badge-new">جدید</span>');
+    if(im.pop) badges.push('<span class="badge badge-pop">محبوب</span>');
+    return `<div class="photo-card${land?' land':''}" data-id="${im.id}" data-idx="${idx}">
+      <div class="photo-img-wrap">
+        <img class="photo-img" src="${im.url}" alt="${im.fa||im.title}" loading="lazy" onerror="hideCard(this)">
+        ${badges.length?`<div class="photo-badges">${badges.join('')}</div>`:''}
+        <div class="photo-actions">
+          <button class="icon-btn lb-like-trigger${liked?' liked':''}" data-id="${im.id}" aria-label="لایک" onclick="event.stopPropagation();toggleLike('${im.id}',this)">${ICO_HEART}</button>
+          <button class="icon-btn" aria-label="دانلود" onclick="event.stopPropagation();downloadImg('${im.id}')">${ICO_DOWNLOAD}</button>
+        </div>
+        <div class="photo-overlay">
+          <div class="photo-title">${im.fa||im.title}</div>
+          <div class="photo-meta">${catFa(im.cat)}${im.team?' • '+im.team:''}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  // reveal cards
+  requestAnimationFrame(()=>{
+    grid.querySelectorAll('.photo-card').forEach((c,i)=>setTimeout(()=>c.classList.add('show'), i*30));
+  });
+  // click to open lightbox
+  grid.querySelectorAll('.photo-card').forEach(c=>{
+    c.addEventListener('click',()=>{
+      const id = c.dataset.id;
+      openLightbox(list, list.findIndex(x=>x.id===id));
+    });
+  });
+  loadMore.style.display = state.visible<list.length ? 'inline-flex':'none';
+}
+
+function hideCard(img){
+  const card = img.closest('.photo-card');
+  if(card) card.style.display='none';
+}
+
+/* ===== Like ===== */
+function toggleLike(id, btn){
+  const wasLiked = !!likes[id];
+  if(wasLiked){delete likes[id]}else{likes[id]=Date.now()}
+  localStorage.setItem(LIKES_KEY, JSON.stringify(likes));
+  // update all matching buttons
+  document.querySelectorAll(`.lb-like-trigger[data-id="${id}"]`).forEach(b=>{
+    b.classList.toggle('liked', !wasLiked);
+  });
+  const lbLike = document.getElementById('lbLike');
+  if(state.lbList[state.lbIndex] && state.lbList[state.lbIndex].id===id){
+    lbLike.classList.toggle('liked', !wasLiked);
+    document.getElementById('lbLikeText').textContent = !wasLiked?'لایک‌شده':'لایک';
+  }
+  toast(!wasLiked?'به علاقه‌مندی‌ها اضافه شد':'از علاقه‌مندی‌ها حذف شد');
+}
+
+/* ===== Download ===== */
+async function downloadImg(id){
+  const im = IMAGES.find(x=>x.id===id);
+  if(!im) return;
+  toast('در حال آماده‌سازی دانلود...');
+  try{
+    const res = await fetch(im.url, {mode:'cors'});
+    const blob = await res.blob();
+    const a = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    a.href = url;
+    a.download = (im.fa||im.title||'football-gallery')+'.jpg';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 1500);
+    toast('دانلود شروع شد ✓');
+  }catch(e){
+    // fallback: open in new tab
+    window.open(im.url, '_blank');
+    toast('دانلود در تب جدید باز شد');
+  }
+}
+
+/* ===== Lightbox ===== */
+function openLightbox(list, idx){
+  state.lbList = list;
+  state.lbIndex = idx;
+  const lb = document.getElementById('lightbox');
+  lb.classList.add('open');
+  document.body.style.overflow='hidden';
+  showLbImage();
+}
+function showLbImage(){
+  const list = state.lbList;
+  if(!list.length) return;
+  const im = list[state.lbIndex];
+  const img = document.getElementById('lbImg');
+  const loader = document.getElementById('lbLoader');
+  loader.style.display='grid';
+  img.style.opacity=0;
+  img.onload = ()=>{loader.style.display='none';img.style.opacity=1;img.style.transition='opacity .3s'};
+  img.onerror = ()=>{loader.style.display='none'};
+  img.src = im.url;
+  img.alt = im.fa||im.title;
+  document.getElementById('lbTitle').textContent = im.fa||im.title;
+  document.getElementById('lbCat').textContent = catFa(im.cat);
+  document.getElementById('lbRes').textContent = im.w?(faNum(im.w)+'×'+faNum(im.h)):'HD';
+  document.getElementById('lbCount').textContent = faNum(state.lbIndex+1)+' / '+faNum(list.length);
+  const liked = !!likes[im.id];
+  const lbLike = document.getElementById('lbLike');
+  lbLike.classList.toggle('liked', liked);
+  lbLike.dataset.id = im.id;
+  document.getElementById('lbLikeText').textContent = liked?'لایک‌شده':'لایک';
+}
+function closeLightbox(){
+  const lb = document.getElementById('lightbox');
+  lb.classList.remove('open');
+  document.body.style.overflow='';
+}
+function lbNav(dir){
+  const list = state.lbList;
+  if(!list.length) return;
+  state.lbIndex = (state.lbIndex + dir + list.length) % list.length;
+  showLbImage();
+}
+
+/* ===== Toast ===== */
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+/* ===== Special sections ===== */
+function buildSpecial(){
+  const popular = IMAGES.filter(im=>im.pop).slice(0,6);
+  const grid = document.getElementById('specialGrid');
+  if(popular.length){
+    grid.innerHTML = popular.map(im=>`
+      <div class="special-card reveal" data-id="${im.id}">
+        <img src="${im.url}" alt="${im.fa||im.title}" loading="lazy" onerror="this.closest('.special-card').style.display='none'">
+        <div class="sc-overlay">
+          <div class="sc-title">${im.title}</div>
+          ${im.fa?`<div class="sc-title fa">${im.fa}</div>`:''}
+          <div class="sc-desc">${catFa(im.cat)}${im.team?' • '+im.team:''}</div>
+          <div class="sc-tags">${im.res4k?'<span class="badge badge-4k">4K</span>':'<span class="badge badge-hd">HD</span>'}<span class="badge badge-pop">محبوب</span></div>
+        </div>
+      </div>`).join('');
+    grid.querySelectorAll('.special-card').forEach(c=>{
+      c.addEventListener('click',()=>{
+        openLightbox(popular, popular.findIndex(x=>x.id===c.dataset.id));
+      });
+    });
+  }
+  // wallpapers
+  const walls = IMAGES.filter(im=>im.wallpaper).slice(0,6);
+  const wg = document.getElementById('wallGrid');
+  if(walls.length){
+    wg.innerHTML = walls.map(im=>`
+      <div class="special-card reveal" data-id="${im.id}">
+        <img src="${im.url}" alt="${im.fa||im.title}" loading="lazy" onerror="this.closest('.special-card').style.display='none'">
+        <div class="sc-overlay">
+          <div class="sc-title">${im.title}</div>
+          ${im.fa?`<div class="sc-title fa">${im.fa}</div>`:''}
+          <div class="sc-desc">${catFa(im.cat)} • والپیپر باکیفیت</div>
+          <div class="sc-tags"><span class="badge badge-wall">والپیپر</span>${im.res4k?'<span class="badge badge-4k">4K</span>':'<span class="badge badge-hd">HD</span>'}</div>
+        </div>
+      </div>`).join('');
+    wg.querySelectorAll('.special-card').forEach(c=>{
+      c.addEventListener('click',()=>{
+        openLightbox(walls, walls.findIndex(x=>x.id===c.dataset.id));
+      });
+    });
+  }
+}
+
+/* ===== Nav behavior ===== */
+function setupNav(){
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll',()=>{
+    nav.classList.toggle('scrolled', window.scrollY>30);
+    // active link
+    const sections = ['home','categories','gallery','special','wallpapers'];
+    let cur='home';
+    for(const id of sections){
+      const el=document.getElementById(id);
+      if(el && el.getBoundingClientRect().top<=120) cur=id;
+    }
+    document.querySelectorAll('.nav-link').forEach(l=>{
+      l.classList.toggle('active', l.getAttribute('href')==='#'+cur);
+    });
+  }, {passive:true});
+  // mobile menu
+  const menuBtn = document.getElementById('menuBtn');
+  const mobileMenu = document.getElementById('mobileMenu');
+  menuBtn.addEventListener('click',()=>{
+    menuBtn.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+    document.body.style.overflow = mobileMenu.classList.contains('open')?'hidden':'';
+  });
+  mobileMenu.querySelectorAll('a').forEach(a=>{
+    a.addEventListener('click',()=>{
+      menuBtn.classList.remove('open');
+      mobileMenu.classList.remove('open');
+      document.body.style.overflow='';
+    });
+  });
+  // footer category links
+  document.querySelectorAll('.footer-col a[data-cat]').forEach(a=>{
+    a.addEventListener('click',e=>{
+      const cat=a.dataset.cat;
+      state.filter=cat; state.search='';
+      const si=document.getElementById('searchInput'); if(si)si.value='';
+      updateChips(); renderGallery(true);
+    });
+  });
+}
+
+/* ===== Reveal on scroll ===== */
+function setupReveal(){
+  const io = new IntersectionObserver(entries=>{
+    entries.forEach(en=>{
+      if(en.isIntersecting){
+        en.target.classList.add('in');
+        io.unobserve(en.target);
+      }
+    });
+  }, {threshold:0.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+}
+
+/* ===== Init ===== */
+function init(){
+  // hero bg
+  const heroBg = document.querySelector('.hero-bg img');
+  if(heroBg && HERO_IMG){heroBg.src = HERO_IMG}
+  buildCategories();
+  buildFilters();
+  renderGallery(true);
+  buildSpecial();
+  setupNav();
+  setupReveal();
+  // stats
+  document.getElementById('statTotal').textContent = faNum(IMAGES.length);
+  // search input
+  const si = document.getElementById('searchInput');
+  let st;
+  si.addEventListener('input',()=>{
+    clearTimeout(st);
+    st=setTimeout(()=>{
+      state.search=si.value;
+      // when searching, reset category filter to "all" so search is global
+      if(si.value.trim() && state.filter!=='all'){
+        state.filter='all'; updateChips();
+      }
+      renderGallery(true)
+    },220);
+  });
+  // load more
+  document.getElementById('loadMore').addEventListener('click',()=>{
+    state.visible += 12;
+    renderGallery(false);
+  });
+  // lightbox events
+  document.getElementById('lbClose').addEventListener('click',closeLightbox);
+  document.getElementById('lbPrev').addEventListener('click',()=>lbNav(-1));
+  document.getElementById('lbNext').addEventListener('click',()=>lbNav(1));
+  document.getElementById('lbLike').addEventListener('click',()=>{
+    const im=state.lbList[state.lbIndex]; if(!im)return;
+    toggleLike(im.id, document.getElementById('lbLike'));
+  });
+  document.getElementById('lbDownload').addEventListener('click',()=>{
+    const im=state.lbList[state.lbIndex]; if(!im)return;
+    downloadImg(im.id);
+  });
+  document.getElementById('lightbox').addEventListener('click',e=>{
+    if(e.target.id==='lightbox') closeLightbox();
+  });
+  document.addEventListener('keydown',e=>{
+    if(!document.getElementById('lightbox').classList.contains('open'))return;
+    if(e.key==='Escape')closeLightbox();
+    else if(e.key==='ArrowLeft')lbNav(1); // RTL: left = next
+    else if(e.key==='ArrowRight')lbNav(-1);
+  });
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+
+<script>
+/* ===== news.js (inline) ===== */
+/* ============================================================
+   news.js — منطق بخش‌های جدید FOOTBALL GALLERY
+   ۱) نوار اخبار فوری (Breaking News ticker)
+   ۲) بخش اخبار: فیلتر دسته، جستجو، صفحه‌بندی، بروزرسانی خودکار
+   ۳) نتایج زنده: تب‌های live/upcoming/finished، بروزرسانی خودکار
+   تمام داده‌ها از API واقعی بک‌اند (/api/...) دریافت می‌شوند.
+   ============================================================ */
+
+(function () {
+  'use strict';
+
+  /* ---------- helpers ---------- */
+  var faNum = function (n) {
+    return String(n).replace(/[0-9]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; });
+  };
+  var $ = function (id) { return document.getElementById(id); };
+
+  var CAT_LABELS = {
+    all: 'همه اخبار', transfers: 'نقل‌وانتقالات', champions: 'لیگ قهرمانان',
+    epl: 'لیگ انگلیس', laliga: 'لالیگا', seriea: 'سری آ', bundesliga: 'بوندسلیگا',
+    lige1: 'لیگ فرانسه', national: 'فوتبال ملی', players: 'اخبار بازیکنان', other: 'سایر'
+  };
+
+  // تبدیل تاریخ ISO به متن فارسی نسبی + ساعت
+  function timeAgo(iso) {
+    if (!iso) return '—';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '—';
+    var diff = Date.now() - d.getTime();
+    var future = diff < 0; diff = Math.abs(diff);
+    var min = Math.floor(diff / 60000);
+    var hr = Math.floor(min / 60);
+    var day = Math.floor(hr / 24);
+    var hh = String(d.getHours()).padStart(2, '0');
+    var mm = String(d.getMinutes()).padStart(2, '0');
+    var dateStr = faNum(d.getDate()) + ' ' + ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'][d.getMonth()] + ' - ' + faNum(hh) + ':' + faNum(mm);
+    var rel;
+    if (min < 1) rel = 'هم‌اکنون';
+    else if (min < 60) rel = faNum(min) + ' دقیقه' + (future ? ' بعد' : ' پیش');
+    else if (hr < 24) rel = faNum(hr) + ' ساعت' + (future ? ' بعد' : ' پیش');
+    else if (day < 7) rel = faNum(day) + ' روز' + (future ? ' بعد' : ' پیش');
+    else rel = dateStr;
+    return rel + ' • ' + dateStr;
+  }
+
+  function shortTime(iso) {
+    if (!iso) return '—';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '—';
+    var diff = Date.now() - d.getTime();
+    var min = Math.floor(Math.abs(diff) / 60000);
+    var hr = Math.floor(min / 60);
+    var day = Math.floor(hr / 24);
+    if (min < 1) return 'اکنون';
+    if (min < 60) return faNum(min) + ' دق پیش';
+    if (hr < 24) return faNum(hr) + ' سا پیش';
+    if (day < 7) return faNum(day) + ' روز پیش';
+    return faNum(d.getDate()) + '/' + faNum(d.getMonth() + 1);
+  }
+
+  function kickoffTime(iso) {
+    if (!iso) return '—';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '—';
+    var hh = String(d.getHours()).padStart(2, '0');
+    var mm = String(d.getMinutes()).padStart(2, '0');
+    var months = ['ژانویه','فوریه','مارس','آوریل','مه','ژوئن','ژوئیه','اوت','سپتامبر','اکتبر','نوامبر','دسامبر'];
+    return faNum(d.getDate()) + ' ' + months[d.getMonth()] + ' • ' + faNum(hh) + ':' + faNum(mm);
+  }
+
+  function fetchJson(url, opts) {
+    return fetch(url, opts || {}).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
+
+  function escapeHtml(s) {
+    if (!s) return '';
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* ============================================================
+     ۱) Breaking News ticker
+     ============================================================ */
+  var BREAKING_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="width:14px;height:14px;color:#ff7a7a"><path d="M13 2L3 14h7l-1 8 10-12h-7z"/></svg>';
+  var breakingTimer = null;
+
+  function loadBreaking() {
+    fetchJson('/api/breaking').then(function (d) {
+      renderBreaking(d.items || []);
+    }).catch(function () {
+      // در صورت خطا، متن قبلی حفظ می‌شود — فقط در حالت اولیه پیام نمایش بده
+      var track = $('breakingTrack');
+      if (track && !track.dataset.loaded) {
+        track.innerHTML = '<div class="breaking-item"><span class="bn-loading">دریافت اخبار فوری در حال تلاش مجدد…</span></div>';
+      }
+    });
+  }
+
+  function renderBreaking(items) {
+    var track = $('breakingTrack');
+    if (!track) return;
+    track.dataset.loaded = '1';
+    var bar = $('breakingBar');
+    if (!items.length) {
+      // اگر خبر فوری نبود، ۵ خبر جدید را نشان بده (به‌عنوان آخرین اخبار)
+      fetchJson('/api/news?limit=5').then(function (d) {
+        renderBreakingItems(d.items || [], true, track, bar);
+      }).catch(function () {
+        track.innerHTML = '<div class="breaking-item"><span class="bn-loading">هنوز خبری دریافت نشده است.</span></div>';
+        bar.classList.add('empty');
+      });
+      return;
+    }
+    renderBreakingItems(items, false, track, bar);
+  }
+
+  function renderBreakingItems(items, isLatest, track, bar) {
+    bar.classList.remove('empty');
+    var html = items.map(function (it) {
+      var label = isLatest ? 'آخرین خبر' : 'فوری';
+      return '<a class="breaking-item bn-link" href="' + escapeHtml(it.sourceUrl) + '" target="_blank" rel="noopener noreferrer">' +
+        BREAKING_ICON + ' <span style="color:#ff7a7a;font-weight:800">' + label + '</span>' +
+        ' <span class="bn-sep">•</span> ' + escapeHtml(it.title) +
+        ' <span class="bn-src">' + escapeHtml(it.source) + '</span>' +
+        ' <span class="bn-sep">•</span> ' +
+        '</a>';
+    }).join(' <span class="bn-sep">◆</span> ');
+    track.innerHTML = html;
+  }
+
+  /* ============================================================
+     ۲) News section
+     ============================================================ */
+  var newsState = {
+    cat: 'all',
+    search: '',
+    items: [],
+    visible: 9,
+    loading: false,
+    updatedAt: null,
+  };
+  var NEWS_PAGE = 9;
+
+  function loadNews(reset) {
+    if (newsState.loading) return;
+    newsState.loading = true;
+    if (reset) {
+      newsState.visible = NEWS_PAGE;
+      var grid = $('newsGrid');
+      if (grid) grid.innerHTML = '<div class="news-empty">در حال بارگذاری اخبار…</div>';
+    }
+    var params = new URLSearchParams();
+    params.set('limit', '60');
+    if (newsState.cat && newsState.cat !== 'all') params.set('cat', newsState.cat);
+    if (newsState.search.trim()) params.set('q', newsState.search.trim());
+
+    fetchJson('/api/news?' + params.toString()).then(function (d) {
+      newsState.items = d.items || [];
+      newsState.updatedAt = d.updatedAt;
+      renderNews(d.feedStatus || []);
+      newsState.loading = false;
+    }).catch(function (e) {
+      var grid = $('newsGrid');
+      if (grid) {
+        grid.innerHTML = '<div class="news-error"><h3>خطا در دریافت اخبار</h3>' +
+          '<p>ارتباط با سرور برقرار نشد. لطفاً دقایقی بعد تلاش کنید یا دکمهٔ بروزرسانی را بزنید.</p>' +
+          '<small>جزئیات: ' + escapeHtml(e.message) + '</small></div>';
+      }
+      newsState.loading = false;
+    });
+  }
+
+  function renderNews(feedStatus) {
+    var grid = $('newsGrid');
+    if (!grid) return;
+    if (!newsState.items.length) {
+      grid.innerHTML = '<div class="news-empty">خبری برای این دسته/جستجو یافت نشد.</div>';
+      $('newsLoadMore').style.display = 'none';
+      updateNewsMeta(0, feedStatus);
+      return;
+    }
+    var slice = newsState.items.slice(0, newsState.visible);
+    grid.innerHTML = slice.map(function (it, i) {
+      return newsCardHtml(it, i);
+    }).join('');
+    // reveal stagger
+    requestAnimationFrame(function () {
+      grid.querySelectorAll('.news-card').forEach(function (c, i) {
+        setTimeout(function () { c.classList.add('show'); }, i * 40);
+      });
+    });
+    $('newsLoadMore').style.display = newsState.visible < newsState.items.length ? 'inline-flex' : 'none';
+    updateNewsMeta(newsState.items.length, feedStatus);
+  }
+
+  function newsCardHtml(it, i) {
+    var catLabel = CAT_LABELS[it.category] || 'سایر';
+    var img = it.image
+      ? '<img class="nc-img" src="' + escapeHtml(it.image) + '" alt="' + escapeHtml(it.title) + '" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'grid\'">' +
+        '<span class="nc-img-fallback" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg></span>'
+      : '<span class="nc-img-fallback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg></span>';
+    var breaking = it.isBreaking ? '<span class="nc-breaking">فوری</span>' : '';
+    return '<article class="news-card" data-id="' + escapeHtml(it.id) + '">' +
+      '<div class="nc-img-wrap">' +
+        img +
+        '<div class="nc-overlay"></div>' +
+        '<span class="nc-cat-tag">' + escapeHtml(catLabel) + '</span>' +
+        breaking +
+      '</div>' +
+      '<div class="nc-body">' +
+        '<h3 class="nc-title">' + escapeHtml(it.title) + '</h3>' +
+        (it.summary ? '<p class="nc-summary">' + escapeHtml(it.summary) + '</p>' : '') +
+        '<div class="nc-foot">' +
+          '<span class="nc-source">' + escapeHtml(it.source) + '</span>' +
+          '<span class="nc-date">' + shortTime(it.publishedAt) + '</span>' +
+        '</div>' +
+        '<a class="nc-readmore" href="' + escapeHtml(it.sourceUrl) + '" target="_blank" rel="noopener noreferrer">' +
+          'ادامه خبر <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 6l-6 6 6 6"/></svg>' +
+        '</a>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function updateNewsMeta(total, feedStatus) {
+    $('newsCount').textContent = faNum(total);
+    $('newsUpdated').textContent = newsState.updatedAt ? timeAgo(newsState.updatedAt) : '—';
+    var feeds = $('newsFeeds');
+    if (feedStatus && feedStatus.length) {
+      var ok = feedStatus.filter(function (f) { return f.ok; }).length;
+      feeds.textContent = 'منابع: ' + faNum(ok) + ' از ' + faNum(feedStatus.length) + ' فعال';
+      feeds.classList.toggle('ok', ok === feedStatus.length);
+      feeds.classList.toggle('warn', ok > 0 && ok < feedStatus.length);
+    } else {
+      feeds.textContent = 'منابع: —';
+    }
+  }
+
+  function refreshNewsManual() {
+    var btn = $('newsRefresh');
+    btn.classList.add('spinning');
+    btn.disabled = true;
+    fetchJson('/api/refresh/news', { method: 'POST' }).then(function (d) {
+      // بعد از refresh، داده‌های کش را دوباره بخوان
+      loadNews(true);
+      loadBreaking();
+      setTimeout(function () {
+        btn.classList.remove('spinning');
+        btn.disabled = false;
+      }, 800);
+    }).catch(function () {
+      btn.classList.remove('spinning');
+      btn.disabled = false;
+      loadNews(true);
+    });
+  }
+
+  function setupNewsControls() {
+    // filters
+    document.querySelectorAll('.nchip').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        document.querySelectorAll('.nchip').forEach(function (c) { c.classList.remove('active'); });
+        chip.classList.add('active');
+        newsState.cat = chip.dataset.ncat;
+        newsState.search = '';
+        var si = $('newsSearch'); if (si) si.value = '';
+        loadNews(true);
+      });
+    });
+    // search (debounced)
+    var si = $('newsSearch');
+    if (si) {
+      var st;
+      si.addEventListener('input', function () {
+        clearTimeout(st);
+        st = setTimeout(function () {
+          newsState.search = si.value;
+          loadNews(true);
+        }, 280);
+      });
+    }
+    // load more
+    $('newsLoadMore').addEventListener('click', function () {
+      newsState.visible += NEWS_PAGE;
+      renderNews([]);
+    });
+    // refresh button
+    $('newsRefresh').addEventListener('click', refreshNewsManual);
+  }
+
+  /* ============================================================
+     ۳) Live Scores
+     ============================================================ */
+  var lsState = { tab: 'live', data: { live: [], upcoming: [], finished: [], fetchedAt: null } };
+
+  function loadMatches() {
+    fetchJson('/api/matches').then(function (d) {
+      lsState.data = d;
+      // اگر تب فعلی live بود ولی بازی زنده‌ای در جریان نبود، به‌صورت خودکار به upcoming سوییچ کن
+      // (تا کاربر همیشه محتوا ببیند). فقط یک‌بار در ابتدای کار.
+      if (lsState.tab === 'live' && !(d.live && d.live.length) && d.upcoming && d.upcoming.length && !lsState.tabTouched) {
+        lsState.tab = 'upcoming';
+        lsState.tabTouched = true;
+        document.querySelectorAll('.ls-tab').forEach(function (t) {
+          t.classList.toggle('active', t.dataset.lstab === 'upcoming');
+        });
+      }
+      renderMatches();
+    }).catch(function () {
+      var grid = $('lsGrid');
+      if (grid) grid.innerHTML = '<div class="ls-empty">خطا در دریافت نتایج. دقایقی بعد تلاش کنید.</div>';
+    });
+  }
+
+  function renderMatches() {
+    var grid = $('lsGrid');
+    if (!grid) return;
+    var list = lsState.data[lsState.tab] || [];
+    // counters
+    $('lsCntLive').textContent = faNum((lsState.data.live || []).length);
+    $('lsCntUp').textContent = faNum((lsState.data.upcoming || []).length);
+    $('lsCntFin').textContent = faNum((lsState.data.finished || []).length);
+    $('lsUpdated').textContent = lsState.data.fetchedAt ? timeAgo(lsState.data.fetchedAt) : '—';
+
+    if (!list.length) {
+      var msg;
+      if (lsState.tab === 'live') msg = 'در حال حاضر مسابقهٔ زنده‌ای در جریان نیست.';
+      else if (lsState.tab === 'upcoming') msg = 'مسابقهٔ پیش‌رویی در دسترس نیست.';
+      else msg = 'نتیجهٔ نهایی‌ای در دسترس نیست.';
+      grid.innerHTML = '<div class="ls-empty">' + msg + '</div>';
+      return;
+    }
+    grid.innerHTML = list.map(function (m, i) { return matchCardHtml(m, i); }).join('');
+    requestAnimationFrame(function () {
+      grid.querySelectorAll('.ls-card').forEach(function (c, i) {
+        setTimeout(function () { c.classList.add('show'); }, i * 30);
+      });
+    });
+  }
+
+  function matchCardHtml(m, i) {
+    var statusCls = m.live ? 'st-live' : (m.finished ? 'st-finished' : 'st-upcoming');
+    var homeImg = m.homeBadge ? '<img src="' + escapeHtml(m.homeBadge) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '<div style="width:46px;height:46px"></div>';
+    var awayImg = m.awayBadge ? '<img src="' + escapeHtml(m.awayBadge) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '<div style="width:46px;height:46px"></div>';
+    var leagueBadge = m.leagueBadge ? '<img src="' + escapeHtml(m.leagueBadge) + '" alt="" loading="lazy">' : '';
+    var scoreBlock;
+    if (m.live || m.finished) {
+      scoreBlock = '<span>' + faNum(m.homeScore != null ? m.homeScore : '-') + '</span>' +
+        '<span class="ls-dash">-</span>' +
+        '<span>' + faNum(m.awayScore != null ? m.awayScore : '-') + '</span>';
+    } else {
+      scoreBlock = '<span style="color:var(--gray-4);font-size:1.4rem">VS</span>';
+    }
+    var statusBadge = '<span class="ls-status ' + statusCls + '">' + escapeHtml(m.statusFa) + '</span>';
+    var minute = m.live ? '<div class="ls-minute">● ' + escapeHtml(m.minute || 'زنده') + '</div>' : '';
+    var kickoff = (m.upcoming && m.kickoff) ? '<div class="ls-kickoff">شروع: ' + kickoffTime(m.kickoff) + '</div>' : '';
+    var venue = m.venue ? '<div class="ls-venue">' + escapeHtml(m.venue) + '</div>' : '';
+
+    return '<div class="ls-card' + (m.live ? ' live' : '') + '">' +
+      '<div class="ls-league">' +
+        leagueBadge +
+        '<span class="ls-lname">' + escapeHtml(m.leagueFa || m.league) + (m.round ? ' • هفته ' + faNum(m.round) : '') + '</span>' +
+        statusBadge +
+      '</div>' +
+      '<div class="ls-teams">' +
+        '<div class="ls-team">' + homeImg + '<span class="ls-tname">' + escapeHtml(m.homeTeam) + '</span></div>' +
+        '<div class="ls-score">' + scoreBlock + '</div>' +
+        '<div class="ls-team">' + awayImg + '<span class="ls-tname">' + escapeHtml(m.awayTeam) + '</span></div>' +
+      '</div>' +
+      minute + kickoff + venue +
+    '</div>';
+  }
+
+  function setupMatchesControls() {
+    document.querySelectorAll('.ls-tab').forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        lsState.tabTouched = true;
+        document.querySelectorAll('.ls-tab').forEach(function (t) { t.classList.remove('active'); });
+        tab.classList.add('active');
+        lsState.tab = tab.dataset.lstab;
+        renderMatches();
+      });
+    });
+    $('lsRefresh').addEventListener('click', function () {
+      var btn = $('lsRefresh');
+      btn.classList.add('spinning');
+      fetchJson('/api/refresh', { method: 'POST' }).then(function () {
+        loadMatches();
+        loadNews(false);
+        loadBreaking();
+        setTimeout(function () { btn.classList.remove('spinning'); }, 800);
+      }).catch(function () {
+        btn.classList.remove('spinning');
+        loadMatches();
+      });
+    });
+  }
+
+  /* ============================================================
+     Init + auto-refresh timers
+     ============================================================ */
+  function init() {
+    // breaking
+    loadBreaking();
+    // news
+    if ($('newsGrid')) {
+      setupNewsControls();
+      loadNews(true);
+    }
+    // live scores
+    if ($('lsGrid')) {
+      setupMatchesControls();
+      loadMatches();
+    }
+
+    // بروزرسانی خودکار:
+    //  - اخبار فوری هر ۵ دقیقه
+    //  - اخبار هر ۵ دقیقه (بدون reset visible — فقط meta و breaking)
+    //  - نتایج زنده هر ۲ دقیقه
+    setInterval(loadBreaking, 5 * 60 * 1000);
+    setInterval(function () {
+      // فقط metadata و تعداد را به‌روز کن؛ لیست نمایشی کاربر را خراب نکن
+      // مگر اینکه کاربر روی دستهٔ all باشد — آن‌وقت اخبار جدید را اضافه کن
+      if (newsState.cat === 'all' && !newsState.search.trim() && !newsState.loading) {
+        var prev = newsState.items.length;
+        loadNews(false);
+      }
+    }, 5 * 60 * 1000);
+    setInterval(loadMatches, 2 * 60 * 1000);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+
+</script>
+
+</body>
+</html>
